@@ -167,6 +167,7 @@ model User {
   reminderSettings    ReminderSettings?
   notificationPrefs   NotificationPrefs?
   auditLogs           AuditLog[]
+  forumReports        ForumReport[]
 
   @@map("user")
 }
@@ -246,61 +247,65 @@ model ProfessionalProfile {
   billingTest          Boolean         @default(false)
   /// Sin acceso al panel, puesto a mano por el admin (gana sobre todo lo demás; no borra nada).
   accessBlocked        Boolean         @default(false)
+  /// Cuándo aceptó las reglas del foro de la Comunidad (se piden una sola vez, al publicar).
+  forumRulesAt         DateTime?
 
   // Perfil público (opcional, lo activa ella). Es información que ELLA elige publicar: no va
   // cifrada porque se muestra a cualquiera. Nunca incluye nada de sus pacientes.
-  publicProfile        Boolean         @default(false)
+  publicProfile   Boolean  @default(false)
   /// Dirección del perfil: /profesionales/{slug}.
-  slug                 String?         @unique
+  slug            String?  @unique
   /// Foto en R2 (avatars/…), pública.
-  photoKey             String?
+  photoKey        String?
   /// Una línea: "Psicóloga clínica · Adultos y adolescentes".
-  headline             String?
-  bio                  String?
-  approaches           String[]        @default([])
+  headline        String?
+  bio             String?
+  approaches      String[] @default([])
   /// A quiénes atiende: "Adultos", "Adolescentes", "Parejas"…
-  audiences            String[]        @default([])
-  languages            String[]        @default([])
+  audiences       String[] @default([])
+  languages       String[] @default([])
   /// Formación: [{ title, institution?, year? }], en el orden que ella elija.
-  education            Json            @default("[]")
-  city                 String?
+  education       Json     @default("[]")
+  city            String?
   /// Código de provincia (mismo formato que licenseJurisdiction).
-  province             String?
-  address              String?
-  publicPhone          String?
+  province        String?
+  address         String?
+  publicPhone     String?
   /// Mostrar el teléfono como botón de WhatsApp.
-  whatsapp             Boolean         @default(false)
-  inPerson             Boolean         @default(true)
-  online               Boolean         @default(true)
+  whatsapp        Boolean  @default(false)
+  inPerson        Boolean  @default(true)
+  online          Boolean  @default(true)
   /// Obras sociales o "Particular", en texto libre.
-  coverage             String?
+  coverage        String?
   /// Mostrar el botón "Pedir turno".
-  acceptsRequests      Boolean         @default(true)
+  acceptsRequests Boolean  @default(true)
 
-  createdAt            DateTime        @default(now())
-  updatedAt            DateTime        @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   appointmentRequests AppointmentRequest[]
-  subscriptions   Subscription[]
-  links           CareLink[]
-  servicePrices   ServicePrice[]
-  patientPrices   PatientPrice[]
-  payments        Payment[]
-  invitations     Invitation[]
-  feedbacks       Feedback[]
-  quickReplies    QuickReply[]
-  clinicalNotes   ClinicalNote[]
-  resources       Resource[]
-  tasks           Task[]
-  assessments     Assessment[]
-  assignments     AssessmentAssignment[]
-  externalResults ExternalResult[]
-  patientFiles    PatientFile[]
-  communityItems  CommunityItem[]
-  emotionOverride EmotionNodeOverride[]
-  appointments    Appointment[]
-  clinicalRecords ClinicalRecord[]
-  managedPatients PatientProfile[]       @relation("ManagedPatients")
+  subscriptions       Subscription[]
+  links               CareLink[]
+  servicePrices       ServicePrice[]
+  patientPrices       PatientPrice[]
+  payments            Payment[]
+  invitations         Invitation[]
+  feedbacks           Feedback[]
+  quickReplies        QuickReply[]
+  clinicalNotes       ClinicalNote[]
+  resources           Resource[]
+  tasks               Task[]
+  assessments         Assessment[]
+  assignments         AssessmentAssignment[]
+  externalResults     ExternalResult[]
+  patientFiles        PatientFile[]
+  communityItems      CommunityItem[]
+  forumThreads        ForumThread[]
+  forumReplies        ForumReply[]
+  emotionOverride     EmotionNodeOverride[]
+  appointments        Appointment[]
+  clinicalRecords     ClinicalRecord[]
+  managedPatients     PatientProfile[]       @relation("ManagedPatients")
 
   @@unique([licenseJurisdiction, licenseNumber])
 }
@@ -929,28 +934,105 @@ enum CommunityStatus {
 }
 
 model CommunityItem {
-  id          String              @id @default(cuid())
-  authorId    String
-  author      ProfessionalProfile @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  kind        ResourceKind
-  title       String
-  summary     String?
-  url         String?
-  storageKey  String?             @unique
-  bodyText    String?
+  id         String              @id @default(cuid())
+  authorId   String
+  author     ProfessionalProfile @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  kind       ResourceKind
+  title      String
+  summary    String?
+  url        String?
+  storageKey String?             @unique
+  bodyText   String?
   /// Cita o fuente (autores, año, revista, DOI).
-  source      String?
-  category    String?
-  tags        String[]
-  status      CommunityStatus     @default(PENDING)
+  source     String?
+  category   String?
+  tags       String[]
+  status     CommunityStatus     @default(PENDING)
   /// Comentario de quien revisó (se le muestra a la autora).
-  reviewNote  String?
-  reviewedAt  DateTime?
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
+  reviewNote String?
+  reviewedAt DateTime?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
 
   @@index([status, createdAt])
   @@index([authorId, createdAt])
+}
+
+// Foro público de la Comunidad (/comunidad): preguntas, pedidos de material y aportes entre
+// colegas. Lo lee cualquiera; publica y responde quien tenga cuenta profesional. Se publica al
+// instante (sin revisión previa); el admin puede ocultar lo que no corresponda. Es contenido que
+// la autora elige hacer público, así que NO va cifrado (ver docs/DECISIONES.md).
+enum ForumKind {
+  QUESTION // Pregunta
+  MATERIAL // Busco material
+  SHARE // Comparto
+}
+
+enum ForumVisibility {
+  PUBLIC // la ve cualquiera (y Google)
+  COLLEAGUES // solo profesionales con sesión iniciada
+}
+
+enum ForumStatus {
+  PUBLISHED
+  HIDDEN // la bajó el admin
+}
+
+model ForumThread {
+  id             String              @id @default(cuid())
+  /// Dirección: /comunidad/{slug} (título + sufijo corto).
+  slug           String              @unique
+  authorId       String
+  author         ProfessionalProfile @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  kind           ForumKind
+  visibility     ForumVisibility     @default(PUBLIC)
+  status         ForumStatus         @default(PUBLISHED)
+  category       String
+  title          String
+  body           String
+  replyCount     Int                 @default(0)
+  lastActivityAt DateTime            @default(now())
+  hiddenReason   String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  replies        ForumReply[]
+  reports        ForumReport[]
+
+  @@index([status, lastActivityAt])
+  @@index([authorId, createdAt])
+}
+
+model ForumReply {
+  id           String              @id @default(cuid())
+  threadId     String
+  thread       ForumThread         @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       ProfessionalProfile @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body         String
+  status       ForumStatus         @default(PUBLISHED)
+  hiddenReason String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  reports      ForumReport[]
+
+  @@index([threadId, createdAt])
+  @@index([authorId, createdAt])
+}
+
+/// "Reportar": le avisa al admin, que oculta lo reportado o descarta el reporte.
+model ForumReport {
+  id         String       @id @default(cuid())
+  reporterId String
+  reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  threadId   String?
+  thread     ForumThread? @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  replyId    String?
+  reply      ForumReply?  @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  reason     String
+  resolvedAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@index([resolvedAt, createdAt])
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1048,14 +1130,14 @@ model Appointment {
 
 /// Interesada/o que dejó sus datos en la landing. Son profesionales, no pacientes.
 model Lead {
-  id          String    @id @default(cuid())
-  name        String
-  email       String
-  phone       String?
-  province    String?
-  message     String?
-  createdAt   DateTime  @default(now())
-  contactedAt DateTime?
+  id               String    @id @default(cuid())
+  name             String
+  email            String
+  phone            String?
+  province         String?
+  message          String?
+  createdAt        DateTime  @default(now())
+  contactedAt      DateTime?
   /// Cuándo se le mandó el mail con el link para crear su cuenta.
   signupLinkSentAt DateTime?
 
@@ -1119,26 +1201,26 @@ model Payment {
 /// Suscripción de una profesional en Mercado Pago (preapproval "sin plan asociado"). Una fila por
 /// intento de suscripción; vale la más reciente. El estado se copia de MP (webhook o al volver).
 model Subscription {
-  id               String              @id @default(cuid())
-  professionalId   String
-  professional     ProfessionalProfile @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  id              String              @id @default(cuid())
+  professionalId  String
+  professional    ProfessionalProfile @relation(fields: [professionalId], references: [id], onDelete: Cascade)
   /// "mensual" | "semestral" | "anual" (ver PLANS en src/lib/launch.ts)
-  plan             String
+  plan            String
   /// Lo que se cobra en cada débito, en pesos enteros.
-  amount           Int
+  amount          Int
   /// id del preapproval en Mercado Pago.
-  mpPreapprovalId  String?             @unique
+  mpPreapprovalId String?             @unique
   /// De qué cuenta de MP es (huella del access token, como MpPlan.account). Solo cuentan las de la
   /// cuenta configurada: las de prueba quedan como historial al pasar a producción.
-  account          String              @default("")
+  account         String              @default("")
   /// Estado en MP: pending | authorized | paused | canceled
-  status           String              @default("pending")
+  status          String              @default("pending")
   /// Próximo débito según MP: hasta ahí está pago si cancela.
-  nextPaymentAt    DateTime?
-  lastPaymentAt    DateTime?
-  canceledAt       DateTime?
-  createdAt        DateTime            @default(now())
-  updatedAt        DateTime            @updatedAt
+  nextPaymentAt   DateTime?
+  lastPaymentAt   DateTime?
+  canceledAt      DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
 
   @@index([professionalId, createdAt])
 }

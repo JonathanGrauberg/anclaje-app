@@ -1,5 +1,6 @@
-import { Library } from "lucide-react";
+import { ArrowRight, Library, MessagesSquare } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { MarkdownView } from "@/components/markdown-view";
 import { Badge, EmptyState, PageHeader } from "@/components/ui/misc";
 import { formatDate } from "@/lib/dates";
@@ -61,6 +62,20 @@ export default async function CommunityPage({ searchParams }: PageProps<"/pro/co
         description="Material que comparten colegas: artículos, guías y ejercicios. Todo se revisa antes de publicarse."
         action={<ProposeButton />}
       />
+
+      <Link
+        href="/comunidad"
+        className="from-primary-soft to-sun-soft/60 hover:border-primary/40 mb-6 flex items-center gap-4 rounded-2xl border bg-gradient-to-r p-4 transition-colors"
+      >
+        <MessagesSquare className="text-primary size-8 shrink-0" aria-hidden />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-semibold">Foro de la Comunidad</span>
+          <span className="text-muted-foreground text-sm">
+            Preguntá, pedí material y charlá con colegas de todo el país.
+          </span>
+        </span>
+        <ArrowRight className="text-primary size-5 shrink-0" aria-hidden />
+      </Link>
 
       <form className="mb-5 flex flex-wrap gap-2" role="search">
         <input

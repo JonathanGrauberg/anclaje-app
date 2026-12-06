@@ -2,6 +2,7 @@ import {
   Activity,
   ArrowRight,
   CheckCircle2,
+  Flag,
   Inbox,
   Library,
   ShieldAlert,
@@ -72,6 +73,7 @@ async function getUsageStats() {
     recentPros,
     communityPending,
     proAccounts,
+    forumReports,
   ] = await Promise.all([
     prisma.user.count({ where: pro }),
     prisma.user.count({ where: { ...pro, lastActiveAt: { gte: d7 } } }),
@@ -123,6 +125,7 @@ async function getUsageStats() {
         user: { select: { email: true, role: true } },
       },
     }),
+    prisma.forumReport.count({ where: { resolvedAt: null } }),
   ]);
 
   // Planes: cuántas en cada estado y lo que entra por mes (promedio de los planes activos).
@@ -185,9 +188,15 @@ async function getUsageStats() {
       payments,
     },
     notifications: { reminders, pushUsers },
-    leads: { total: leads, mailed: leadsMailed, withAccount: leadsWithAccount, pending: leadsPending },
+    leads: {
+      total: leads,
+      mailed: leadsMailed,
+      withAccount: leadsWithAccount,
+      pending: leadsPending,
+    },
     recentPros,
     communityPending,
+    forumReports,
     plans,
     months,
   };
@@ -213,6 +222,14 @@ export default async function AdminHome() {
         s.communityPending === 1
           ? "1 aporte de la Comunidad para revisar"
           : `${s.communityPending} aportes de la Comunidad para revisar`,
+    },
+    s.forumReports > 0 && {
+      href: "/admin/comunidad",
+      icon: Flag,
+      text:
+        s.forumReports === 1
+          ? "1 reporte en el foro de la Comunidad"
+          : `${s.forumReports} reportes en el foro de la Comunidad`,
     },
     s.leads.pending > 0 && {
       href: "/admin/interesados",

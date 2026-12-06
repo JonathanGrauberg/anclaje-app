@@ -1,21 +1,57 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { parseMarkdown, type Inline } from "@/lib/markdown";
 import { cn } from "@/lib/utils";
 
-function Inlines({ items }: { items: Inline[] }) {
+const URL_RE = /https?:\/\/[^\s<>"]*[^\s<>"().,;:!?'¡¿]/g;
+
+/** Convierte los http(s):// del texto en links (solo esos esquemas: nada de javascript:). */
+function Linkified({ text }: { text: string }) {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(URL_RE)) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push(
+      <a
+        key={m.index}
+        href={m[0]}
+        target="_blank"
+        rel="nofollow ugc noopener noreferrer"
+        className="text-primary break-all underline underline-offset-2"
+      >
+        {m[0]}
+      </a>,
+    );
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+function Inlines({ items, links }: { items: Inline[]; links?: boolean }) {
   return items.map((it, i) =>
     it.type === "bold" ? (
       <strong key={i}>{it.text}</strong>
     ) : it.type === "italic" ? (
       <em key={i}>{it.text}</em>
     ) : (
-      <Fragment key={i}>{it.text}</Fragment>
+      <Fragment key={i}>{links ? <Linkified text={it.text} /> : it.text}</Fragment>
     ),
   );
 }
 
-/** Renderiza el markdown del diario sin HTML crudo. */
-export function MarkdownView({ source, className }: { source: string; className?: string }) {
+/**
+ * Renderiza el markdown del diario sin HTML crudo. Con `links`, los http(s):// se vuelven links
+ * (para el foro de la Comunidad; nofollow/ugc porque los escribe cualquier usuaria).
+ */
+export function MarkdownView({
+  source,
+  className,
+  links,
+}: {
+  source: string;
+  className?: string;
+  links?: boolean;
+}) {
   const blocks = parseMarkdown(source);
   return (
     <div className={cn("flex flex-col gap-3 leading-relaxed", className)}>
@@ -25,7 +61,7 @@ export function MarkdownView({ source, className }: { source: string; className?
           const size = ["text-2xl", "text-xl", "text-lg"][b.level - 1];
           return (
             <Tag key={i} className={cn("font-semibold tracking-tight", size)}>
-              <Inlines items={b.content} />
+              <Inlines items={b.content} links={links} />
             </Tag>
           );
         }
@@ -38,7 +74,7 @@ export function MarkdownView({ source, className }: { source: string; className?
             >
               {b.items.map((item, j) => (
                 <li key={j}>
-                  <Inlines items={item} />
+                  <Inlines items={item} links={links} />
                 </li>
               ))}
             </Tag>
@@ -49,7 +85,7 @@ export function MarkdownView({ source, className }: { source: string; className?
             {b.lines.map((line, j) => (
               <Fragment key={j}>
                 {j > 0 && <br />}
-                <Inlines items={line} />
+                <Inlines items={line} links={links} />
               </Fragment>
             ))}
           </p>

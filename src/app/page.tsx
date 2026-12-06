@@ -880,6 +880,7 @@ const NAV = [
   ["#app-paciente", "Lo que ve tu paciente"],
   ["#planes", "Precios"],
   ["#seguridad", "Seguridad"],
+  ["/comunidad", "Comunidad"],
   ["#probar", "Contacto"],
 ] as const;
 

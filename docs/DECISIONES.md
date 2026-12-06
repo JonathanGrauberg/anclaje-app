@@ -638,3 +638,27 @@ salvo que se indique lo contrario.
   (crea la ficha sin la app con nombre y contacto), "Ya la contacté" o "Borrar".
 - Anti-spam: campo trampa, límite por IP, por mail y por profesional, y la confirmación del mail.
 - El formulario no pide motivo de consulta: no hace falta para pedir turno y es un dato sensible.
+
+## Foro público de la Comunidad (2026-12-06)
+
+- `/comunidad` es un foro tipo blog entre colegas: **Pregunta**, **Busco material** y **Comparto**,
+  con categorías fijas (para poder filtrar) y respuestas en una sola lista (sin anidar).
+- **Leer es libre** (sin cuenta). **Publicar y responder** pide sesión con cuenta profesional, con o
+  sin plan: no hace falta usar el resto de la app. Las cuentas en "Sin acceso" no pueden publicar.
+  Los pacientes pueden leer lo público pero no publicar (es un espacio entre colegas, no de atención).
+- Cada publicación elige **Todo el mundo** (la indexa Google, entra al sitemap, lleva JSON-LD
+  `DiscussionForumPosting`) o **Solo colegas** (solo profesionales con sesión; noindex, fuera del
+  sitemap, 404 para el resto).
+- **Se publica al instante, sin revisión previa** (lo pidió el dueño: revisar todo frena la charla).
+  El admin puede **bajar** cualquier hilo o respuesta (queda oculto, con motivo opcional, y se puede
+  volver a mostrar). Cualquier persona con sesión puede **reportar**; le llega un mail al equipo y
+  aparece en Admin → Comunidad y en el Resumen. La autora puede borrar lo suyo.
+- Reglas (no identificar pacientes, respeto, nada pirateado, sin spam, no es espacio de atención):
+  se aceptan una vez al publicar por primera vez (`forumRulesAt`) y están en `/comunidad/reglas`.
+- Freno anti-spam contado en la base (no en memoria, que en Vercel no sirve): 5 hilos y 40 respuestas
+  por día por profesional. No hay filtro de palabras: con reportes + bajar alcanza por ahora.
+- Es contenido que la autora elige hacer público, así que **no va cifrado** (si no, no se podría
+  buscar ni indexar). No hay imágenes ni adjuntos todavía (evita fotos de personas y material
+  pirateado); los links `https://` se muestran como links con `rel="nofollow ugc"`.
+- Al responder, a quien abrió el hilo le llega un mail. La "biblioteca colaborativa" (material
+  revisado que se copia a la Biblioteca) sigue aparte, dentro del panel, con su revisión previa.
