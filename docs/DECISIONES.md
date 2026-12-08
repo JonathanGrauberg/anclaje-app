@@ -703,3 +703,16 @@ salvo que se indique lo contrario.
   `anclaje:foro:respuesta:<id>`) y se borra al publicar. Es texto que la persona eligió publicar en
   un foro, no dato clínico, y nunca sale del dispositivo hasta que publica.
 - Los adjuntos PDF se suben recién con sesión (la subida exige autora profesional).
+
+## Comunidad con forma de red social (2026-12-08)
+
+- `/comunidad` abre directo en el feed: barra lateral en PC (Inicio, Recursos, Reglas, Mi panel,
+  Publicar), columna derecha con buscador, temas y recursos (PC ancha), y en el celular barra de
+  abajo con el botón de publicar en el centro. Pestañas Todo / Preguntas / Busco material / Aportes.
+- Cada publicación muestra foto (o iniciales; el faro para "Equipo .anclaje"), nombre, tilde de
+  matrícula verificada y "hace cuánto". La foto y la línea de presentación salen del perfil público
+  solo si está activo y visible (mismo criterio que el link al perfil).
+- Vista previa del PDF: la primera hoja se dibuja en el navegador con pdf.js cuando la tarjeta entra
+  en pantalla (no guardamos miniaturas). Por eso los PDF del foro se sirven con
+  `Cache-Control: private, max-age=600` en vez de `no-store`: si se baja una publicación, el PDF
+  puede seguir en el caché de quien ya lo vio hasta 10 minutos.

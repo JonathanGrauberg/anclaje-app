@@ -39,6 +39,27 @@ export function formatRelative(d: Date, now = new Date()) {
   return formatDateTime(d);
 }
 
+const shortDayFmt = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: TIME_ZONE,
+  day: "numeric",
+  month: "short",
+});
+
+/** Estilo red social: "recién" · "hace 5 min" · "hace 3 h" · "ayer" · "hace 4 días" · "12 nov". */
+export function formatAgo(d: Date, now = new Date()) {
+  const min = Math.floor((now.getTime() - d.getTime()) / 60_000);
+  if (min < 1) return "recién";
+  if (min < 60) return `hace ${min} min`;
+  if (min < 24 * 60) return `hace ${Math.floor(min / 60)} h`;
+  const day = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(x);
+  const days = Math.round((Date.parse(day(now)) - Date.parse(day(d))) / 86_400_000);
+  if (days <= 1) return "ayer";
+  if (days < 7) return `hace ${days} días`;
+  const short = shortDayFmt.format(d).replace(/\./g, "").replace(/ de /g, " ");
+  const year = day(d).slice(0, 4);
+  return year === day(now).slice(0, 4) ? short : `${short} ${year}`;
+}
+
 /** Saludo según la hora en Buenos Aires. */
 export function greeting(now = new Date()) {
   const hour = Number(

@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { getBilling } from "@/lib/mercadopago";
+import { avatarUrl } from "@/lib/public-profile";
 import { getSession } from "@/lib/session";
 
 // Foro público de la Comunidad (/comunidad). Lo lee cualquiera; los hilos "solo colegas" los ven
@@ -71,13 +72,16 @@ export function threadSlug(title: string) {
   return `${base || "hilo"}-${randomBytes(3).toString("hex")}`;
 }
 
+export type AuthorCard = { slug: string; photo: string | null; headline: string | null };
+
 /**
- * Link al perfil público de cada autora (solo si se ve: activado, verificado, con acceso).
- * Devuelve un mapa professionalId → slug.
+ * Perfil público de cada autora (solo si se ve: activado, verificado, con acceso): link, foto y
+ * su línea de presentación. Las que no lo tienen activo se muestran con sus iniciales.
  */
-export async function authorProfileSlugs(ids: string[]) {
+export async function authorCards(ids: string[]) {
   const unique = [...new Set(ids)];
-  if (!unique.length) return new Map<string, string>();
+  const out = new Map<string, AuthorCard>();
+  if (!unique.length) return out;
   const pros = await prisma.professionalProfile.findMany({
     where: {
       id: { in: unique },
@@ -87,10 +91,13 @@ export async function authorProfileSlugs(ids: string[]) {
       accessBlocked: false,
       user: { role: "PROFESSIONAL" },
     },
-    select: { id: true, slug: true },
+    select: { id: true, slug: true, photoKey: true, headline: true },
   });
-  const out = new Map<string, string>();
-  for (const p of pros) if ((await getBilling(p.id)).access) out.set(p.id, p.slug!);
+  const access = await Promise.all(pros.map((p) => getBilling(p.id)));
+  pros.forEach((p, i) => {
+    if (access[i]!.access)
+      out.set(p.id, { slug: p.slug!, photo: avatarUrl(p.photoKey), headline: p.headline });
+  });
   return out;
 }
 

@@ -1,15 +1,17 @@
-import { ArrowLeft, Download, FileText, Lock, MessageSquare } from "lucide-react";
+import { ArrowLeft, Download, Lock, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { PdfPreview } from "@/components/community/pdf-preview";
+import { AuthorAvatar, AuthorLine } from "@/components/community/post-author";
+import { ShareButton } from "@/components/community/share-button";
 import { MarkdownView } from "@/components/markdown-view";
 import { googleEnabled } from "@/lib/auth";
-import { Badge } from "@/components/ui/misc";
 import { formatDateTime } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import {
-  authorProfileSlugs,
+  authorCards,
   FORUM_TEAM_NAME,
   forumAuthorName,
   forumCanPost,
@@ -27,7 +29,9 @@ const getThread = cache(async (slug: string) => {
   return prisma.forumThread.findUnique({
     where: { slug },
     include: {
-      author: { select: { id: true, displayName: true, user: { select: { role: true } } } },
+      author: {
+        select: { id: true, displayName: true, verifiedAt: true, user: { select: { role: true } } },
+      },
       attachments: {
         orderBy: { createdAt: "asc" },
         select: { id: true, storageKey: true, fileName: true, sizeBytes: true },
@@ -36,7 +40,14 @@ const getThread = cache(async (slug: string) => {
         orderBy: { createdAt: "asc" },
         take: 500,
         include: {
-          author: { select: { id: true, displayName: true, user: { select: { role: true } } } },
+          author: {
+            select: {
+              id: true,
+              displayName: true,
+              verifiedAt: true,
+              user: { select: { role: true } },
+            },
+          },
           attachments: {
             orderBy: { createdAt: "asc" },
             select: { id: true, storageKey: true, fileName: true, sizeBytes: true },
@@ -56,50 +67,28 @@ async function threadFor(slug: string, v: ForumViewer) {
   return t;
 }
 
-type Author = { id: string; displayName: string; user: { role: string } };
-
-/** Nombre de la autora, con link a su perfil público si lo tiene activo. El admin firma como equipo. */
-function AuthorName({ author, profiles }: { author: Author; profiles: Map<string, string> }) {
-  const name = forumAuthorName(author);
-  if (name === FORUM_TEAM_NAME)
-    return (
-      <span className="text-foreground font-medium">
-        {name} <Badge className="bg-primary-soft text-primary ml-1">Equipo</Badge>
-      </span>
-    );
-  const s = profiles.get(author.id);
-  return s ? (
-    <Link href={`/profesionales/${s}`} className="text-foreground font-medium hover:underline">
-      {name}
-    </Link>
-  ) : (
-    <span className="text-foreground font-medium">{name}</span>
-  );
-}
-
 type Attachment = { id: string; storageKey: string; fileName: string; sizeBytes: number };
 
-/** PDFs adjuntos: se descargan por /api/files, con la misma visibilidad que el hilo. */
-function Attachments({ files }: { files: Attachment[] }) {
+/** PDFs adjuntos: vista previa de la primera hoja y botón para descargar (misma visibilidad que el hilo). */
+function Attachments({ files, tall = false }: { files: Attachment[]; tall?: boolean }) {
   if (!files.length) return null;
   return (
-    <ul className="flex flex-col gap-2" aria-label="Archivos adjuntos">
+    <ul className="flex flex-col gap-3" aria-label="Archivos adjuntos">
       {files.map((f) => (
-        <li key={f.id}>
+        <li key={f.id} className="flex flex-col gap-2">
+          <PdfPreview
+            src={`/api/files/${f.storageKey}`}
+            fileName={f.fileName}
+            sizeBytes={f.sizeBytes}
+            tall={tall}
+          />
           <a
             href={`/api/files/${f.storageKey}`}
             download={f.fileName}
-            className="bg-muted/50 hover:bg-muted flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm"
+            className="bg-primary-soft text-primary hover:bg-primary/15 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold"
           >
-            <FileText className="text-primary size-5 shrink-0" aria-hidden />
-            <span className="min-w-0 flex-1 truncate font-medium">{f.fileName}</span>
-            <span className="text-muted-foreground text-xs">
-              PDF ·{" "}
-              {f.sizeBytes < 1024 * 1024
-                ? `${Math.max(1, Math.round(f.sizeBytes / 1024))} KB`
-                : `${(f.sizeBytes / 1024 / 1024).toFixed(1)} MB`}
-            </span>
-            <Download className="text-muted-foreground size-4" aria-hidden />
+            <Download className="size-4" aria-hidden />
+            Descargar PDF
           </a>
         </li>
       ))}
@@ -150,7 +139,7 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
   const canReply = t.status === "PUBLISHED" && forumCanPost(v);
   const needsRules = (v.kind === "pro" || v.kind === "admin") && !v.rulesAt;
   const replies = t.replies.filter((r) => r.status === "PUBLISHED" || isAdmin);
-  const profiles = await authorProfileSlugs([t.author.id, ...replies.map((r) => r.author.id)]);
+  const cards = await authorCards([t.author.id, ...replies.map((r) => r.author.id)]);
 
   const publicReplies = t.replies.filter((r) => r.status === "PUBLISHED");
   const jsonLd =
@@ -185,102 +174,87 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
       : null;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col">
       {jsonLd && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       )}
-      <Link
-        href="/comunidad"
-        className="text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1 text-sm"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> Comunidad
-      </Link>
+      <div className="bg-background/90 sticky top-14 z-10 flex items-center gap-4 border-b px-4 py-2.5 backdrop-blur lg:top-0">
+        <Link
+          href="/comunidad"
+          aria-label="Volver a la Comunidad"
+          className="hover:bg-muted -ml-2 inline-flex size-9 items-center justify-center rounded-full"
+        >
+          <ArrowLeft className="size-5" aria-hidden />
+        </Link>
+        <p className="font-semibold">Publicación</p>
+      </div>
 
       {t.status === "HIDDEN" && (
-        <p className="bg-danger-soft rounded-2xl p-4 text-sm">
+        <p className="bg-danger-soft px-4 py-3 text-sm">
           La bajaste: no la ve nadie más que vos.
           {t.hiddenReason && ` Motivo: ${t.hiddenReason}`}
         </p>
       )}
 
-      <article className="bg-card flex flex-col gap-4 rounded-3xl border p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge className="bg-primary-soft text-primary">{FORUM_KIND_LABEL[t.kind]}</Badge>
-          <Link href={`/comunidad?categoria=${encodeURIComponent(t.category)}`}>
-            <Badge className="hover:bg-muted bg-transparent">{t.category}</Badge>
+      <article className="flex flex-col gap-4 border-b px-4 pt-4 pb-2">
+        <div className="flex items-center gap-3">
+          <AuthorAvatar author={t.author} card={cards.get(t.author.id)} size={48} />
+          <AuthorLine author={t.author} card={cards.get(t.author.id)} date={t.createdAt} />
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          <span className="bg-primary-soft text-primary rounded-full px-2.5 py-0.5">
+            {FORUM_KIND_LABEL[t.kind]}
+          </span>
+          <Link
+            href={`/comunidad?categoria=${encodeURIComponent(t.category)}`}
+            className="text-muted-foreground hover:text-foreground rounded-full border px-2.5 py-0.5"
+          >
+            {t.category}
           </Link>
           {t.visibility === "COLLEAGUES" && (
-            <Badge className="bg-transparent">
+            <span className="text-muted-foreground rounded-full border px-2.5 py-0.5">
               <Lock className="mr-1 inline size-3" aria-hidden />
               Solo colegas
-            </Badge>
+            </span>
           )}
         </div>
-        <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{t.title}</h1>
-        <p className="text-muted-foreground text-sm">
-          <AuthorName author={t.author} profiles={profiles} /> · {formatDateTime(t.createdAt)}
+        <h1 className="text-2xl leading-tight font-bold tracking-tight">{t.title}</h1>
+        <div className="text-[16px] leading-relaxed">
+          <MarkdownView source={t.body} links />
+        </div>
+        <Attachments files={t.attachments} tall />
+        <p className="text-muted-foreground border-b pb-3 text-sm">
+          <time dateTime={t.createdAt.toISOString()}>{formatDateTime(t.createdAt)}</time>
         </p>
-        <MarkdownView source={t.body} links />
-        <Attachments files={t.attachments} />
-        <div className="flex flex-wrap items-center gap-4 border-t pt-3">
-          {myProId === t.author.id && <DeleteMineButton target="thread" id={t.id} />}
-          {v.kind !== "anon" && myProId !== t.author.id && t.status === "PUBLISHED" && (
-            <ReportButton threadId={t.id} />
+        <div className="-ml-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a
+            href="#responder"
+            className="text-muted-foreground hover:text-primary hover:bg-primary-soft inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-xs"
+          >
+            <MessageCircle className="size-4" aria-hidden />
+            {publicReplies.length === 0
+              ? "Responder"
+              : publicReplies.length === 1
+                ? "1 respuesta"
+                : `${publicReplies.length} respuestas`}
+          </a>
+          {t.visibility === "PUBLIC" && t.status === "PUBLISHED" && (
+            <ShareButton path={`/comunidad/${t.slug}`} title={t.title} />
           )}
-          {isAdmin && <ModerateButton target="thread" id={t.id} hidden={t.status === "HIDDEN"} />}
+          <span className="ml-auto flex flex-wrap items-center gap-4">
+            {myProId === t.author.id && <DeleteMineButton target="thread" id={t.id} />}
+            {v.kind !== "anon" && myProId !== t.author.id && t.status === "PUBLISHED" && (
+              <ReportButton threadId={t.id} />
+            )}
+            {isAdmin && <ModerateButton target="thread" id={t.id} hidden={t.status === "HIDDEN"} />}
+          </span>
         </div>
       </article>
 
-      <section aria-labelledby="replies-title" className="flex flex-col gap-3">
-        <h2 id="replies-title" className="flex items-center gap-2 text-lg font-semibold">
-          <MessageSquare className="size-5" aria-hidden />
-          {publicReplies.length === 0
-            ? "Todavía no hay respuestas"
-            : publicReplies.length === 1
-              ? "1 respuesta"
-              : `${publicReplies.length} respuestas`}
-        </h2>
-        {replies.length > 0 && (
-          <ol className="flex flex-col gap-3">
-            {replies.map((r) => {
-              const hidden = r.status === "HIDDEN";
-              return (
-                <li
-                  key={r.id}
-                  id={`r-${r.id}`}
-                  className={cn(
-                    "bg-card flex flex-col gap-2 rounded-2xl border p-5",
-                    hidden && "border-dashed opacity-60",
-                  )}
-                >
-                  <p className="text-muted-foreground text-sm">
-                    <AuthorName author={r.author} profiles={profiles} />
-                    {r.author.id === t.author.id && (
-                      <Badge className="ml-2 bg-transparent">Autora de la publicación</Badge>
-                    )}{" "}
-                    · {formatDateTime(r.createdAt)}
-                    {hidden && " · Bajada (solo la ves vos)"}
-                  </p>
-                  <MarkdownView source={r.body} links />
-                  <Attachments files={r.attachments} />
-                  <div className="flex flex-wrap items-center gap-4">
-                    {myProId === r.author.id && <DeleteMineButton target="reply" id={r.id} />}
-                    {v.kind !== "anon" && myProId !== r.author.id && !hidden && (
-                      <ReportButton replyId={r.id} />
-                    )}
-                    {isAdmin && <ModerateButton target="reply" id={r.id} hidden={hidden} />}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
-
-      <section className="bg-card rounded-3xl border p-6">
+      <section id="responder" aria-label="Responder" className="scroll-mt-28 border-b px-4 py-4">
         {canReply ? (
           <ReplyForm threadId={t.id} needsRules={needsRules} googleEnabled={googleEnabled} />
         ) : v.kind === "anon" && t.status === "PUBLISHED" ? (
@@ -297,6 +271,63 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
           </p>
         ) : (
           <p className="text-muted-foreground text-sm">No se puede responder esta publicación.</p>
+        )}
+      </section>
+
+      <section aria-labelledby="replies-title">
+        <h2 id="replies-title" className="sr-only">
+          Respuestas
+        </h2>
+        {replies.length === 0 ? (
+          <p className="text-muted-foreground px-4 py-8 text-center text-sm">
+            Todavía no hay respuestas. ¡Sumá la primera!
+          </p>
+        ) : (
+          <ol className="flex flex-col">
+            {replies.map((r) => {
+              const hidden = r.status === "HIDDEN";
+              const card = cards.get(r.author.id);
+              return (
+                <li
+                  key={r.id}
+                  id={`r-${r.id}`}
+                  className={cn("flex gap-3 border-b px-4 py-4", hidden && "opacity-60")}
+                >
+                  <AuthorAvatar author={r.author} card={card} size={40} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <AuthorLine
+                      author={r.author}
+                      card={card}
+                      date={r.createdAt}
+                      extra={
+                        <>
+                          {r.author.id === t.author.id && (
+                            <span className="text-muted-foreground rounded-full border px-2 py-0.5 text-[11px]">
+                              Autora
+                            </span>
+                          )}
+                          {hidden && (
+                            <span className="text-danger text-xs">Bajada (solo la ves vos)</span>
+                          )}
+                        </>
+                      }
+                    />
+                    <div className="text-[15px] leading-relaxed">
+                      <MarkdownView source={r.body} links />
+                    </div>
+                    <Attachments files={r.attachments} />
+                    <div className="flex flex-wrap items-center gap-4">
+                      {myProId === r.author.id && <DeleteMineButton target="reply" id={r.id} />}
+                      {v.kind !== "anon" && myProId !== r.author.id && !hidden && (
+                        <ReportButton replyId={r.id} />
+                      )}
+                      {isAdmin && <ModerateButton target="reply" id={r.id} hidden={hidden} />}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         )}
       </section>
     </div>

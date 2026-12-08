@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RulesPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Reglas de la Comunidad</h1>
         <p className="text-muted-foreground mt-1">

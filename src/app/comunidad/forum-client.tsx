@@ -268,14 +268,16 @@ export function NewThreadForm({
   needsRules,
   account = "pro",
   googleEnabled = false,
+  initialKind,
 }: {
   needsRules: boolean;
   account?: ForumAccount;
   googleEnabled?: boolean;
+  initialKind?: ForumKindValue;
 }) {
   const uid = useId();
   const router = useRouter();
-  const [kind, setKind] = useState<ForumKindValue>("QUESTION");
+  const [kind, setKind] = useState<ForumKindValue>(initialKind ?? "QUESTION");
   const [category, setCategory] = useState("");
   const [visibility, setVisibility] = useState<"PUBLIC" | "COLLEAGUES">("PUBLIC");
   const [title, setTitle] = useState("");

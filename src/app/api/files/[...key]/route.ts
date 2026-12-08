@@ -146,7 +146,7 @@ async function forumFile(key: string) {
       // Se descarga (no se abre en el sitio): es un archivo que subió otra persona.
       "Content-Disposition": `attachment; filename="${ascii || "material.pdf"}"; filename*=UTF-8''${encodeURIComponent(att.fileName)}`,
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "private, no-store",
+      "Cache-Control": "private, max-age=600",
     },
   });
 }
