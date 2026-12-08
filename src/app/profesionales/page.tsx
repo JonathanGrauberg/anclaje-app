@@ -13,9 +13,48 @@ import { getSession, homeForRole, type Role } from "@/lib/session";
 // con la matrícula verificada y acceso al panel (mismas reglas que /profesionales/[slug]). Los
 // filtros van por la URL y se aplican en el servidor.
 
-const TITLE = "Terapia online y presencial: encontrá tu psicóloga o psicólogo | Anclaje";
+// Pensado para búsquedas como «psicólogos online Argentina» o «buscador de psicólogos».
+const TITLE = "Psicólogos online en Argentina: buscador de psicólogas y psicólogos | Anclaje";
 const DESCRIPTION =
-  "Psicólogas y psicólogos con matrícula verificada, en todo el país. Buscá por provincia, modalidad u obra social y pedí turno directo desde su perfil.";
+  "Buscador de psicólogas y psicólogos con matrícula verificada en toda Argentina. Terapia online o presencial: filtrá por provincia u obra social y pedí turno directo.";
+
+/** Preguntas frecuentes: se ven en la página y van como FAQPage para buscadores y asistentes. */
+const FAQ: [string, string][] = [
+  [
+    "¿Cómo elijo psicóloga o psicólogo?",
+    "Mirá su perfil: cómo trabaja, con qué temas y edades, si atiende online o presencial y por qué obra social. El vínculo es muy importante, así que está bien hacer una primera consulta y ver cómo te sentís.",
+  ],
+  [
+    "¿La terapia online funciona?",
+    "Para muchos motivos de consulta funciona muy bien. Necesitás un lugar privado, auriculares y buena conexión. Si preferís el consultorio, filtrá por modalidad presencial.",
+  ],
+  [
+    "¿Cómo sé que tiene matrícula?",
+    "Anclaje verifica la matrícula profesional de cada psicóloga y psicólogo antes de mostrar su perfil en este buscador.",
+  ],
+  [
+    "¿Atienden por obra social o prepaga?",
+    "Depende de cada profesional. Podés filtrar por obra social y, ante la duda, consultarlo al pedir turno.",
+  ],
+  [
+    "¿Cómo pido un turno?",
+    "Entrá al perfil y completá el pedido de turno. Le llega directo a la profesional, que te contesta para coordinar.",
+  ],
+  [
+    "¿Y si es una urgencia?",
+    "Este buscador no es un servicio de urgencias. Si estás en peligro, llamá al 911. Para hablar con alguien: 135 (CABA y GBA) o 0800-345-1435 (todo el país), gratis y las 24 horas.",
+  ],
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map(([q, a]) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+};
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -147,14 +186,15 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/profes
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-5 sm:py-12">
         <section className="from-primary-soft via-card to-sun-soft/60 rounded-3xl border bg-gradient-to-br p-6 sm:p-10">
           <p className="text-primary text-sm font-semibold tracking-wide uppercase">
-            Terapia online y presencial
+            Buscador de psicólogos · Terapia online y presencial
           </p>
           <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
-            Encontrá tu psicóloga o psicólogo
+            Encontrá tu psicóloga o psicólogo en Argentina
           </h1>
           <p className="text-muted-foreground mt-3 max-w-2xl text-lg">
-            Profesionales que usan Anclaje, con la matrícula verificada por nosotros. Mirá su
-            perfil, cómo trabajan y pedí turno: le llega directo a ella o a él.
+            Psicólogas y psicólogos de todo el país que usan Anclaje, con la matrícula verificada
+            por nosotros. Mirá su perfil, cómo trabajan y pedí turno: le llega directo a ella o a
+            él.
           </p>
 
           <form
@@ -258,6 +298,26 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/profes
                 : "Todavía no hay perfiles publicados. Volvé en unos días."}
             </p>
           )}
+        </section>
+
+        <section aria-labelledby="faq-title" className="flex flex-col gap-4">
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
+          />
+          <h2 id="faq-title" className="text-xl font-semibold">
+            Preguntas frecuentes
+          </h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="bg-card group rounded-2xl border p-5">
+                <summary className="cursor-pointer font-semibold marker:text-[color:var(--primary)]">
+                  {q}
+                </summary>
+                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{a}</p>
+              </details>
+            ))}
+          </div>
         </section>
 
         <section className="bg-card flex flex-col gap-3 rounded-3xl border p-6 sm:flex-row sm:items-center sm:justify-between">

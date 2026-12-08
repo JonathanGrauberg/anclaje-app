@@ -788,3 +788,10 @@ lo ven visitantes sin cuenta: a profesionales o pacientes con sesión no les sir
 como link común. La portada suma una sección «Gratis, sin cuenta» con seis recursos y las últimas
 publicaciones públicas de la Comunidad, para que se encuentren desde la home (y los buscadores las
 recorran).
+
+## /profesionales como «buscador de psicólogos» para Google
+
+Título, descripción y H1 apuntan a búsquedas como «psicólogos online en Argentina» y «buscador de
+psicólogos». Se suman seis preguntas frecuentes visibles con su FAQPage en JSON-LD. Todavía no se
+arman páginas por provincia: con pocos perfiles serían páginas casi vacías, que Google penaliza.
+Conviene sumarlas cuando haya varias profesionales por provincia.
