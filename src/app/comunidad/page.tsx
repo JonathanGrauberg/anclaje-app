@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { PdfPreview } from "@/components/community/pdf-preview";
-import { AuthorAvatar, AuthorLine } from "@/components/community/post-author";
+import { AuthorAvatar, AuthorLine, TeamAvatar } from "@/components/community/post-author";
 import { ShareButton } from "@/components/community/share-button";
 import { EmptyState } from "@/components/ui/misc";
 import { prisma } from "@/lib/db";
@@ -231,7 +231,9 @@ export default async function ForumPage({ searchParams }: PageProps<"/comunidad"
       {/* Para escribir, como el "¿Qué está pasando?" de las redes */}
       {canWrite && !filtered && page === 1 && (
         <div className="flex gap-3 border-b px-4 py-4">
-          {me ? (
+          {v.kind === "admin" ? (
+            <TeamAvatar size={44} />
+          ) : me ? (
             <Avatar
               name={me.displayName}
               url={me.publicProfile ? avatarUrl(me.photoKey) : null}

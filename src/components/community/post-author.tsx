@@ -14,6 +14,19 @@ export type PostAuthorData = {
   user: { role: string };
 };
 
+/** El faro en un círculo: la "foto" del equipo de .anclaje. */
+export function TeamAvatar({ size = 44 }: { size?: number }) {
+  return (
+    <span
+      aria-hidden
+      className="bg-primary-soft inline-flex shrink-0 items-center justify-center rounded-full"
+      style={{ width: size, height: size }}
+    >
+      <LighthouseMark className="size-[62%]" />
+    </span>
+  );
+}
+
 /** Foto (o iniciales, o el faro si es el equipo). */
 export function AuthorAvatar({
   author,
@@ -24,16 +37,7 @@ export function AuthorAvatar({
   card?: AuthorCard;
   size?: number;
 }) {
-  if (forumAuthorName(author) === FORUM_TEAM_NAME)
-    return (
-      <span
-        aria-hidden
-        className="bg-primary-soft inline-flex shrink-0 items-center justify-center rounded-full"
-        style={{ width: size, height: size }}
-      >
-        <LighthouseMark className="size-[62%]" />
-      </span>
-    );
+  if (forumAuthorName(author) === FORUM_TEAM_NAME) return <TeamAvatar size={size} />;
   return <Avatar name={author.displayName} url={card?.photo ?? null} size={size} />;
 }
 

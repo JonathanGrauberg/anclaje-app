@@ -2,6 +2,7 @@ import { BookOpen, Search } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { BottomNav, SidebarNav } from "@/components/community/community-nav";
+import { TeamAvatar } from "@/components/community/post-author";
 import { Logo } from "@/components/logo";
 import { prisma } from "@/lib/db";
 import { FORUM_TEAM_NAME, forumCanPost, getForumViewer } from "@/lib/forum";
@@ -53,7 +54,11 @@ export default async function CommunityLayout({ children }: LayoutProps<"/comuni
       </div>
     ) : myName ? (
       <div className="flex items-center gap-3 rounded-full px-2 py-2">
-        <Avatar name={myName} url={me?.publicProfile ? avatarUrl(me.photoKey) : null} size={40} />
+        {v.kind === "admin" ? (
+          <TeamAvatar size={40} />
+        ) : (
+          <Avatar name={myName} url={me?.publicProfile ? avatarUrl(me.photoKey) : null} size={40} />
+        )}
         <div className="min-w-0 text-sm leading-tight">
           <p className="truncate font-semibold">{myName}</p>
           <p className="text-muted-foreground truncate text-xs">
@@ -92,11 +97,15 @@ export default async function CommunityLayout({ children }: LayoutProps<"/comuni
             </Link>
           ) : myName ? (
             <Link href={panel ?? "/pro"} aria-label="Mi panel">
-              <Avatar
-                name={myName}
-                url={me?.publicProfile ? avatarUrl(me.photoKey) : null}
-                size={32}
-              />
+              {v.kind === "admin" ? (
+                <TeamAvatar size={32} />
+              ) : (
+                <Avatar
+                  name={myName}
+                  url={me?.publicProfile ? avatarUrl(me.photoKey) : null}
+                  size={32}
+                />
+              )}
             </Link>
           ) : (
             <span className="w-8" />
