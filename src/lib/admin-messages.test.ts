@@ -5,7 +5,7 @@ const base = {
   name: "Carolina Pérez",
   email: "caro@example.com",
   password: "abc-123",
-  origin: "https://anclaje.webistudio.net",
+  origin: "https://anclaje.com.ar",
 };
 
 describe("mensaje de acceso para WhatsApp", () => {
@@ -14,7 +14,7 @@ describe("mensaje de acceso para WhatsApp", () => {
     expect(m).toMatch(/^¡Hola, Carolina!/);
     expect(m).toContain("Usuario: caro@example.com");
     expect(m).toContain("Contraseña: abc-123");
-    expect(m).toContain("https://anclaje.webistudio.net/ingresar");
+    expect(m).toContain("https://anclaje.com.ar/ingresar");
     expect(m).toContain("solo para esta vez");
     expect(m).toContain("gratis para siempre por sumarte antes del 30 de noviembre");
   });
@@ -34,7 +34,7 @@ describe("mensaje con el link para crear cuenta", () => {
   it("saluda y pasa el link de registro", () => {
     const m = signupMessage({
       name: "Jesica Gómez",
-      url: "https://anclaje.webistudio.net/registrarse?tipo=profesional",
+      url: "https://anclaje.com.ar/registrarse?tipo=profesional",
       now: new Date("2026-11-07T15:00:00Z"),
     });
     expect(m).toMatch(/^¡Hola, Jesica! Gracias por sumarte a \.anclaje/);

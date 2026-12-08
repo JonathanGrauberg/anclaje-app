@@ -17,7 +17,7 @@ const readable = Atkinson_Hyperlegible({
 
 export const metadata: Metadata = {
   // Para que las imágenes al compartir (WhatsApp, redes) salgan con URL absoluta
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://anclaje.webistudio.net"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://anclaje.com.ar"),
   title: { default: "Anclaje", template: "%s · Anclaje" },
   description: "Un lugar para registrar lo que sentís y compartirlo con tu psicóloga.",
   applicationName: "Anclaje",

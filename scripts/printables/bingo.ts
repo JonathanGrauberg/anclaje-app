@@ -15,7 +15,7 @@ function intro(p: Printable, v: BingoVariant) {
      <div class="card" style="background:${C.primarySoft};border:none;display:flex;flex-direction:column;gap:3.5mm">
        <h2>Cómo se juega</h2>
        ${step(1, "Repartí los cartones", `Este PDF trae ${CARDS} cartones distintos, dos por hoja (hojas 2 a 16). Imprimí solo las que necesites: uno por persona.`)}
-       ${step(2, "Recortá las fichas", "Están en las últimas hojas. Doblalas y ponelas en una bolsa o una caja. También podés sacarlas desde el celu en anclaje.webistudio.net/recursos/bingo-de-emociones.")}
+       ${step(2, "Recortá las fichas", "Están en las últimas hojas. Doblalas y ponelas en una bolsa o una caja. También podés sacarlas desde el celu en anclaje.com.ar/recursos/bingo-de-emociones.")}
        ${step(3, "Cantá una ficha", "Leé la emoción en voz alta y, después, su pregunta. Quien tenga esa emoción en el cartón, la marca.")}
        ${step(4, "Conversen", "Quien quiera, responde la pregunta. Nadie está obligado a contar: también se puede pasar.")}
        ${step(5, "¡Bingo!", v.side === 5 ? "Acuerden antes si gana quien completa una línea, las cuatro esquinas o el cartón entero. El casillero del centro es libre." : "Acuerden antes si gana quien completa una línea o el cartón entero.")}

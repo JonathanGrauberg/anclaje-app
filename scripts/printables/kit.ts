@@ -72,7 +72,7 @@ export function footer(p: Printable) {
   return `<div class="footer">
     <div class="brand">${lighthouseSvg()}<span><span class="d">.</span>anclaje</span></div>
     <div class="right">
-      <b>${esc(p.title)}</b> · Más material gratis en <b>anclaje.webistudio.net/recursos</b><br/>
+      <b>${esc(p.title)}</b> · Más material gratis en <b>anclaje.com.ar/recursos</b><br/>
       ${p.inApp ? `¿Preferís hacerlo desde el celu? Probá ${esc(p.inApp)} en Anclaje. · ` : ""}Licencia CC BY-NC 4.0
     </div>
   </div>`;

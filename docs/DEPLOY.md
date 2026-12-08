@@ -1,6 +1,6 @@
 # Deploy en producción
 
-App: https://anclaje.webistudio.net (anclaje.vercel.app redirige con 308) · Repo: github.com/JonathanGrauberg/anclaje-app (rama `main`).
+App: https://anclaje.com.ar (anclaje.webistudio.net, www.anclaje.com.ar y anclaje.vercel.app redirigen con 308) · Repo: github.com/JonathanGrauberg/anclaje-app (rama `main`).
 Cada push a `main` despliega solo. `vercel-build` aplica migraciones y seed antes de compilar.
 
 Los valores secretos **no** van acá: están en Vercel (Sensitive) y respaldados fuera del repo.
@@ -12,7 +12,7 @@ Los valores secretos **no** van acá: están en Vercel (Sensitive) y respaldados
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED`                                                                                   | ✅                 | Neon (integración de Vercel, prefijo `DATABASE`, São Paulo, plan Free)                                                                    |
 | `BETTER_AUTH_SECRET`                                                                                                      | ✅                 | `npm run gen:key`                                                                                                                         |
 | `ENCRYPTION_KEYS` (`1:<clave>`), `ENCRYPTION_KEY_VERSION` (`1`)                                                           | ✅                 | `npm run gen:key`. **Respaldada fuera de Vercel: si se pierde, se pierde todo lo cifrado**                                                |
-| `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`                                                                                  | ✅ solo Production | `https://anclaje.webistudio.net`                                                                                                          |
+| `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`                                                                                  | ✅ solo Production | `https://anclaje.com.ar`                                                                                                                  |
 | `STORAGE_DRIVER=s3`, `S3_BUCKET=anclaje-app`, `S3_REGION=auto`, `S3_ENDPOINT`                                             | ✅                 | Cloudflare R2, bucket privado                                                                                                             |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                                                                                | ✅                 | Token de R2 "anclaje-vercel", Object Read & Write, solo ese bucket                                                                        |
 | `SMTP_URL` (`smtps://resend:<clave>@smtp.resend.com:465`), `EMAIL_FROM` (`Anclaje <no-responder@anclaje.webistudio.net>`) | ✅                 | Resend, dominio anclaje.webistudio.net verificado (DKIM + 2 CNAME en Hostinger, región São Paulo). Clave "anclaje-vercel", solo envío     |
@@ -30,7 +30,8 @@ Los valores secretos **no** van acá: están en Vercel (Sensitive) y respaldados
 
 ## Dominio
 
-- `anclaje.webistudio.net`: CNAME `anclaje` en el DNS de Hostinger (webistudio.net) hacia Vercel.
+- `anclaje.com.ar`: registrado en NIC Argentina, delegado a `ns1/ns2.vercel-dns.com` (Vercel maneja el DNS).
+- `anclaje.webistudio.net`: CNAME `anclaje` en el DNS de Hostinger (webistudio.net) hacia Vercel; redirige al dominio nuevo.
   Si se cambia la dirección, actualizar también `BETTER_AUTH_URL` y `NEXT_PUBLIC_APP_URL` y
   redeployar: si no, el login responde "Invalid origin".
 
@@ -44,7 +45,7 @@ Los valores secretos **no** van acá: están en Vercel (Sensitive) y respaldados
 1. En https://www.mercadopago.com.ar/developers/panel/app crear una aplicación ("Anclaje", producto
    Suscripciones). Ahí están las credenciales de prueba y las productivas.
 2. Webhook: en la app → Webhooks → Configurar notificaciones, URL
-   `https://anclaje.webistudio.net/api/mercadopago/webhook`, eventos **Planes y suscripciones**
+   `https://anclaje.com.ar/api/mercadopago/webhook`, eventos **Planes y suscripciones**
    (subscription_preapproval y subscription_authorized_payment). Copiar la **clave secreta** a
    `MP_WEBHOOK_SECRET`.
 3. `MP_ACCESS_TOKEN`: el Access Token (de prueba para probar; el productivo para cobrar de verdad).
