@@ -11,6 +11,7 @@ import {
   authorProfileSlugs,
   FORUM_TEAM_NAME,
   forumAuthorName,
+  forumCanPost,
   getForumViewer,
   seesColleagues,
   type ForumViewer,
@@ -145,7 +146,7 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
 
   const isAdmin = v.kind === "admin";
   const myProId = v.kind === "pro" || v.kind === "admin" ? v.professionalId : null;
-  const canReply = t.status === "PUBLISHED" && !!myProId && !(v.kind === "pro" && v.blocked);
+  const canReply = t.status === "PUBLISHED" && forumCanPost(v);
   const needsRules = (v.kind === "pro" || v.kind === "admin") && !v.rulesAt;
   const replies = t.replies.filter((r) => r.status === "PUBLISHED" || isAdmin);
   const profiles = await authorProfileSlugs([t.author.id, ...replies.map((r) => r.author.id)]);

@@ -22,6 +22,7 @@ const joinedFmt = new Intl.DateTimeFormat("es-AR", {
 export default async function AdminProfessionalsPage() {
   await requireAdmin();
   const professionals = await prisma.professionalProfile.findMany({
+    where: { user: { role: "PROFESSIONAL" } }, // el perfil del admin (para firmar en el foro) no va
     orderBy: { createdAt: "desc" },
     select: {
       id: true,

@@ -78,7 +78,7 @@ async function getUsageStats() {
     prisma.user.count({ where: pro }),
     prisma.user.count({ where: { ...pro, lastActiveAt: { gte: d7 } } }),
     prisma.user.count({ where: { ...pro, lastActiveAt: { gte: d30 } } }),
-    prisma.professionalProfile.count({ where: { verifiedAt: null } }),
+    prisma.professionalProfile.count({ where: { verifiedAt: null, user: pro } }),
     prisma.user.count({ where: { ...pro, accounts: { some: { providerId: "google" } } } }),
     prisma.user.count({ where: pat }),
     prisma.user.count({ where: { ...pat, lastActiveAt: { gte: d7 } } }),

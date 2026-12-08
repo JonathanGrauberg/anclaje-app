@@ -49,7 +49,7 @@ export {
   forumAuthorName,
   seesColleagues,
 } from "./forum-access";
-import { seesColleagues } from "./forum-access";
+import { FORUM_TEAM_NAME, seesColleagues } from "./forum-access";
 
 /** Filtro de lo que se lista para este visitante (lo oculto por el admin no se lista nunca). */
 export function visibleThreadsWhere(v: ForumViewer) {
@@ -112,11 +112,24 @@ export const FORUM_LIMITS = {
   repliesPerDay: 40,
 } as const;
 
-/** Quien puede publicar: cuenta profesional (con o sin plan) no bloqueada, o admin con perfil. */
+/** ¿Puede publicar? Profesionales no bloqueadas y cualquier admin (firma como equipo). */
+export const forumCanPost = (v: ForumViewer) =>
+  (v.kind === "pro" && !v.blocked) || v.kind === "admin";
+
+/**
+ * Quien publica. El admin sin perfil profesional recibe uno mínimo ("Equipo .anclaje", ya
+ * verificado) para poder ser autor; en el foro se muestra igual como equipo.
+ */
 export async function forumAuthor() {
   const v = await getForumViewer();
   if (v.kind === "pro" && !v.blocked) return v;
-  if (v.kind === "admin" && v.professionalId)
-    return { ...v, professionalId: v.professionalId, blocked: false };
-  return null;
+  if (v.kind !== "admin") return null;
+  if (v.professionalId) return { ...v, professionalId: v.professionalId, blocked: false };
+  const p = await prisma.professionalProfile.upsert({
+    where: { userId: v.userId },
+    update: {},
+    create: { userId: v.userId, displayName: FORUM_TEAM_NAME, verifiedAt: new Date() },
+    select: { id: true },
+  });
+  return { ...v, professionalId: p.id, blocked: false };
 }

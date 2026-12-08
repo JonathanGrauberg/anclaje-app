@@ -1,14 +1,14 @@
 import { PenLine } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { getForumViewer } from "@/lib/forum";
+import { forumCanPost, getForumViewer } from "@/lib/forum";
 import { homeForRole } from "@/lib/session";
 
 // Foro público de la Comunidad: lo lee cualquiera, publica quien tenga cuenta profesional.
 
 export default async function CommunityLayout({ children }: LayoutProps<"/comunidad">) {
   const v = await getForumViewer();
-  const canPost = v.kind === "pro" || (v.kind === "admin" && !!v.professionalId);
+  const canPost = forumCanPost(v);
   const panel =
     v.kind === "anon"
       ? null
