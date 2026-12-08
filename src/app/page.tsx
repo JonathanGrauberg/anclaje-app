@@ -286,6 +286,23 @@ export default async function Home() {
                 )}
               </div>
             </nav>
+            {/* En el celu el menú de arriba no entra: dejamos a mano las secciones abiertas. */}
+            <div className="mx-auto flex max-w-7xl gap-2 px-4 sm:px-8 md:hidden">
+              {(
+                [
+                  ["/comunidad", "Comunidad"],
+                  ["/recursos", "Recursos gratis"],
+                ] as const
+              ).map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-white uppercase backdrop-blur-sm hover:bg-white/20"
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
           </header>
 
           <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-8 sm:px-8 lg:justify-center lg:pt-0 lg:pb-24">
@@ -788,9 +805,17 @@ export default async function Home() {
             en peligro, llamá al 911. Para hablar con alguien: 135 (CABA y GBA) o 0800-345-1435
             (todo el país), gratis las 24 h.
           </p>
-          <Link href={panel ?? "/ingresar"} className="font-medium text-white hover:underline">
-            {panel ? "Ir a mi panel" : "Ingresar"}
-          </Link>
+          <nav aria-label="Más de Anclaje" className="flex flex-col gap-2">
+            <Link href="/comunidad" className="font-medium text-white hover:underline">
+              Comunidad
+            </Link>
+            <Link href="/recursos" className="font-medium text-white hover:underline">
+              Recursos gratis
+            </Link>
+            <Link href={panel ?? "/ingresar"} className="font-medium text-white hover:underline">
+              {panel ? "Ir a mi panel" : "Ingresar"}
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>

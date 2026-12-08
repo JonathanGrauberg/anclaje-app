@@ -7,6 +7,7 @@ import { PRINTABLES, type Printable } from "../../src/lib/printables";
 
 import { blob, C, CSS, esc, header, OUT, page, type Distortion, type Family } from "./kit";
 import { BINGO_VARIANTS } from "../../src/lib/bingo";
+import { craving, mitos } from "./consultas";
 import { bingo } from "./bingo";
 import { neurona, sopa } from "./juegos";
 import { tdah } from "./tdah";
@@ -446,6 +447,8 @@ async function main() {
     "piramide-de-maslow": maslow,
     "partes-de-la-neurona": neurona,
     "sopa-de-letras-emociones": sopa,
+    "termometro-del-craving": craving,
+    "mitos-y-realidades-de-la-terapia": mitos,
   };
 
   await mkdir(OUT, { recursive: true });

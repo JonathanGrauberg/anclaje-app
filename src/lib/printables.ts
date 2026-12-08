@@ -15,6 +15,7 @@ export type Printable = {
     | "Ansiedad"
     | "Vínculos"
     | "Psicoeducación"
+    | "Consumos"
     | "Juegos";
   audience: string;
   pages: number;
@@ -281,6 +282,43 @@ export const PRINTABLES: Printable[] = [
       "Mezclá las fichas en una bolsa y sacá de a una (o usá el botón «Sacar ficha» de esta página).",
       "Leé la emoción y su pregunta; quien quiera, responde. Nadie está obligado a contar.",
       "Gana quien complete una línea o el cartón, según lo que acuerden al empezar.",
+    ],
+  },
+  {
+    slug: "termometro-del-craving",
+    title: "Termómetro del craving",
+    description:
+      "Termómetro de 0 a 10 para medir las ganas de consumir, qué hacer en cada zona, un registro semanal y un plan propio con la Línea 141. 3 hojas, PDF gratis.",
+    topic: "Consumos",
+    audience: "Adolescentes y adultos",
+    pages: 3,
+    about: [
+      "Las ganas de consumir suben, llegan a un pico y bajan. Ponerles un número ayuda a verlas venir y a usar una estrategia antes de que sea tarde.",
+      "La primera hoja explica las tres zonas del termómetro y qué hacer en cada una. La segunda es un registro para detectar disparadores. La tercera es un plan personal para tener a mano, con la Línea 141 de SEDRONAR.",
+    ],
+    howTo: [
+      "Leé juntos las zonas y acuerden qué significa cada número para la persona.",
+      "Durante la semana, anotá cada vez que aparezcan las ganas, aunque no haya consumo.",
+      "En sesión, busquen patrones: horarios, lugares, personas o emociones que se repiten.",
+      "Completen el plan en zona verde y dejalo a mano.",
+    ],
+  },
+  {
+    slug: "mitos-y-realidades-de-la-terapia",
+    title: "Mitos y realidades de la terapia",
+    description:
+      "Diez ideas comunes sobre ir al psicólogo y lo que pasa en realidad, qué esperar de la primera sesión y preguntas para hacerle a tu terapeuta. PDF gratis.",
+    topic: "Psicoeducación",
+    audience: "Público general",
+    pages: 2,
+    about: [
+      "Muchas personas postergan la consulta por prejuicios: que es para locos, que dura toda la vida, que te van a medicar. Esta hoja los desarma con información clara.",
+      "Sirve para la sala de espera, para compartir en redes o para darle a alguien que duda en empezar. La segunda hoja cuenta qué pasa en la primera sesión y trae preguntas para hacer.",
+    ],
+    howTo: [
+      "Leé los mitos y marcá con cuáles te identificaste.",
+      "Anotá tus dudas en el espacio de la segunda hoja.",
+      "Llevala a la primera consulta, o compartila con alguien que está pensando en empezar.",
     ],
   },
 ];

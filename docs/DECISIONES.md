@@ -751,3 +751,14 @@ tope de respuestas sigue igual para todos.
 
 Se amplió con «Mi mapa de hoy», «Antes y después» y una guía. La investigación (Nummenmaa y otros,
 2014) se resume con palabras propias y se cita; no se redibuja su figura.
+
+## Termómetro del craving y mitos de la terapia
+
+Dos imprimibles más, con textos y diseño propios (sin copiar materiales de otros sitios). Se suma el
+tema «Consumos». El del craving remite a la Línea 141 de SEDRONAR. Se publican solo en /recursos,
+sin hilo en la Comunidad.
+
+## Comunidad y Recursos en la landing
+
+Ya estaban en el menú de escritorio; en el celu se ocultaban. Ahora aparecen como dos botones bajo
+el logo en mobile y como links en el pie.
