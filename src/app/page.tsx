@@ -104,6 +104,7 @@ function jsonLd() {
     description:
       "App argentina para psicólogas, psicólogos y sus pacientes, con un buscador de profesionales con matrícula verificada para terapia online y presencial.",
     areaServed: { "@type": "Country", name: "Argentina" },
+    sameAs: ["https://www.instagram.com/anclaje.app/"],
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/icons/icon-512.png`,
     slogan: "Un ancla entre sesión y sesión",
