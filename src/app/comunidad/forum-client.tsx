@@ -1,15 +1,16 @@
 "use client";
 
-import { EyeOff, Eye, Flag, Send, Trash2 } from "lucide-react";
+import { EyeOff, Eye, FileText, Flag, Paperclip, Send, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/input";
 import {
   createForumReply,
   createForumThread,
   deleteMyForumPost,
+  discardForumUpload,
   moderateForumPost,
   reportForumPost,
 } from "@/lib/actions/forum";
@@ -56,6 +57,112 @@ function RulesCheck({ checked, onChange }: { checked: boolean; onChange: (v: boo
   );
 }
 
+type Upload = { id: string; fileName: string; sizeBytes: number };
+
+const fileSize = (n: number) =>
+  n < 1024 * 1024
+    ? `${Math.max(1, Math.round(n / 1024))} KB`
+    : `${(n / 1024 / 1024).toFixed(1)} MB`;
+
+/** Adjuntar PDF (hasta 3). Se suben al elegirlos; al publicar se mandan los ids. */
+function PdfAttachments({ files, onChange }: { files: Upload[]; onChange: (f: Upload[]) => void }) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function pick(list: FileList | null) {
+    setError(null);
+    const chosen = [...(list ?? [])].slice(0, 3 - files.length);
+    if (!chosen.length) return;
+    setBusy(true);
+    const added: Upload[] = [];
+    for (const f of chosen) {
+      if (f.type && f.type !== "application/pdf") {
+        setError("Solo se pueden adjuntar PDF.");
+        continue;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        setError(`«${f.name}» pesa más de 10 MB.`);
+        continue;
+      }
+      const body = new FormData();
+      body.append("file", f);
+      const res = await fetch("/api/forum/upload", { method: "POST", body }).catch(() => null);
+      const json = res ? await res.json().catch(() => null) : null;
+      if (!res?.ok || !json?.id) {
+        setError(json?.error ?? "No se pudo subir el PDF. Probá de nuevo.");
+        continue;
+      }
+      added.push(json as Upload);
+    }
+    onChange([...files, ...added]);
+    setBusy(false);
+    if (input.current) input.current.value = "";
+  }
+
+  function remove(f: Upload) {
+    onChange(files.filter((x) => x.id !== f.id));
+    void discardForumUpload(f.id);
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      {files.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {files.map((f) => (
+            <li
+              key={f.id}
+              className="bg-muted/50 flex items-center gap-2 rounded-xl px-3 py-2 text-sm"
+            >
+              <FileText className="text-primary size-4 shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{f.fileName}</span>
+              <span className="text-muted-foreground text-xs">{fileSize(f.sizeBytes)}</span>
+              <button
+                type="button"
+                onClick={() => remove(f)}
+                className="hover:bg-muted rounded-full p-1"
+                aria-label={`Sacar ${f.fileName}`}
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {files.length < 3 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={input}
+            id={id}
+            type="file"
+            accept="application/pdf,.pdf"
+            multiple
+            className="sr-only"
+            onChange={(e) => pick(e.target.files)}
+            disabled={busy}
+          />
+          <label
+            htmlFor={id}
+            className={cn(
+              "inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium",
+              "hover:bg-muted has-[:focus-visible]:ring-ring",
+              busy && "pointer-events-none opacity-60",
+            )}
+          >
+            <Paperclip className="size-4" aria-hidden />
+            {busy ? "Subiendo…" : "Adjuntar PDF"}
+          </label>
+          <span className="text-muted-foreground text-xs">
+            Hasta 3, de 10 MB cada uno. Solo material propio o de libre uso.
+          </span>
+        </div>
+      )}
+      {error && <FieldError>{error}</FieldError>}
+    </div>
+  );
+}
+
 export function NewThreadForm({ needsRules }: { needsRules: boolean }) {
   const uid = useId();
   const router = useRouter();
@@ -64,6 +171,7 @@ export function NewThreadForm({ needsRules }: { needsRules: boolean }) {
   const [visibility, setVisibility] = useState<"PUBLIC" | "COLLEAGUES">("PUBLIC");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [files, setFiles] = useState<Upload[]>([]);
   const [rules, setRules] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -79,6 +187,7 @@ export function NewThreadForm({ needsRules }: { needsRules: boolean }) {
         title,
         body,
         rules: needsRules ? rules : undefined,
+        attachments: files.map((f) => f.id),
       });
       if (!res.ok) return setError(res.error);
       router.push(`/comunidad/${res.data.slug}`);
@@ -145,6 +254,7 @@ export function NewThreadForm({ needsRules }: { needsRules: boolean }) {
           Podés pegar links (empiezan con https://) y usar **negrita** o listas con guiones. Nada
           que identifique a un paciente.
         </p>
+        <PdfAttachments files={files} onChange={setFiles} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -216,6 +326,7 @@ export function ReplyForm({ threadId, needsRules }: { threadId: string; needsRul
   const uid = useId();
   const router = useRouter();
   const [body, setBody] = useState("");
+  const [files, setFiles] = useState<Upload[]>([]);
   const [rules, setRules] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -228,9 +339,11 @@ export function ReplyForm({ threadId, needsRules }: { threadId: string; needsRul
         threadId,
         body,
         rules: needsRules ? rules : undefined,
+        attachments: files.map((f) => f.id),
       });
       if (!res.ok) return setError(res.error);
       setBody("");
+      setFiles([]);
       router.refresh();
     });
   }
@@ -246,6 +359,7 @@ export function ReplyForm({ threadId, needsRules }: { threadId: string; needsRul
         maxLength={5_000}
         placeholder="Compartí tu experiencia, un material o una idea."
       />
+      <PdfAttachments files={files} onChange={setFiles} />
       {needsRules && <RulesCheck checked={rules} onChange={setRules} />}
       {error && <FieldError>{error}</FieldError>}
       <div>

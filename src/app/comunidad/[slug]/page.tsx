@@ -1,4 +1,4 @@
-import { ArrowLeft, Lock, MessageSquare } from "lucide-react";
+import { ArrowLeft, Download, FileText, Lock, MessageSquare } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,10 +19,20 @@ const getThread = cache(async (slug: string) => {
     where: { slug },
     include: {
       author: { select: { id: true, displayName: true } },
+      attachments: {
+        orderBy: { createdAt: "asc" },
+        select: { id: true, storageKey: true, fileName: true, sizeBytes: true },
+      },
       replies: {
         orderBy: { createdAt: "asc" },
         take: 500,
-        include: { author: { select: { id: true, displayName: true } } },
+        include: {
+          author: { select: { id: true, displayName: true } },
+          attachments: {
+            orderBy: { createdAt: "asc" },
+            select: { id: true, storageKey: true, fileName: true, sizeBytes: true },
+          },
+        },
       },
     },
   });
@@ -54,6 +64,36 @@ function AuthorName({
     </Link>
   ) : (
     <span className="text-foreground font-medium">{name}</span>
+  );
+}
+
+type Attachment = { id: string; storageKey: string; fileName: string; sizeBytes: number };
+
+/** PDFs adjuntos: se descargan por /api/files, con la misma visibilidad que el hilo. */
+function Attachments({ files }: { files: Attachment[] }) {
+  if (!files.length) return null;
+  return (
+    <ul className="flex flex-col gap-2" aria-label="Archivos adjuntos">
+      {files.map((f) => (
+        <li key={f.id}>
+          <a
+            href={`/api/files/${f.storageKey}`}
+            download={f.fileName}
+            className="bg-muted/50 hover:bg-muted flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm"
+          >
+            <FileText className="text-primary size-5 shrink-0" aria-hidden />
+            <span className="min-w-0 flex-1 truncate font-medium">{f.fileName}</span>
+            <span className="text-muted-foreground text-xs">
+              PDF ·{" "}
+              {f.sizeBytes < 1024 * 1024
+                ? `${Math.max(1, Math.round(f.sizeBytes / 1024))} KB`
+                : `${(f.sizeBytes / 1024 / 1024).toFixed(1)} MB`}
+            </span>
+            <Download className="text-muted-foreground size-4" aria-hidden />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -169,6 +209,7 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
           {formatDateTime(t.createdAt)}
         </p>
         <MarkdownView source={t.body} links />
+        <Attachments files={t.attachments} />
         <div className="flex flex-wrap items-center gap-4 border-t pt-3">
           {myProId === t.author.id && <DeleteMineButton target="thread" id={t.id} />}
           {v.kind !== "anon" && myProId !== t.author.id && t.status === "PUBLISHED" && (
@@ -209,6 +250,7 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
                     {hidden && " · Bajada (solo la ves vos)"}
                   </p>
                   <MarkdownView source={r.body} links />
+                  <Attachments files={r.attachments} />
                   <div className="flex flex-wrap items-center gap-4">
                     {myProId === r.author.id && <DeleteMineButton target="reply" id={r.id} />}
                     {v.kind !== "anon" && myProId !== r.author.id && !hidden && (

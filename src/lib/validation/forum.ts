@@ -37,6 +37,8 @@ export const forumThreadSchema = z.object({
   body: z.string().trim().min(10, "Contá un poco más").max(10_000),
   /** Solo hace falta la primera vez (si todavía no aceptó las reglas). */
   rules: z.boolean().optional(),
+  /** PDFs ya subidos (ids de ForumAttachment). */
+  attachments: z.array(z.string().min(1).max(40)).max(3, "Hasta 3 PDF").optional(),
 });
 export type ForumThreadInput = z.input<typeof forumThreadSchema>;
 
@@ -44,6 +46,8 @@ export const forumReplySchema = z.object({
   threadId: z.string().min(1).max(40),
   body: z.string().trim().min(2, "Escribí tu respuesta").max(5_000),
   rules: z.boolean().optional(),
+  /** PDFs ya subidos (ids de ForumAttachment). */
+  attachments: z.array(z.string().min(1).max(40)).max(3, "Hasta 3 PDF").optional(),
 });
 export type ForumReplyInput = z.input<typeof forumReplySchema>;
 

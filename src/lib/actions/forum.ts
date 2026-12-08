@@ -5,7 +5,8 @@ import { after } from "next/server";
 import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { appUrl, contactEmail, sendEmailQuietly } from "@/lib/email";
-import { FORUM_LIMITS, getForumViewer, seesColleagues, threadSlug } from "@/lib/forum";
+import { FORUM_LIMITS, forumAuthor, getForumViewer, seesColleagues, threadSlug } from "@/lib/forum";
+import { storage } from "@/lib/storage";
 import { adminForAction } from "@/lib/session";
 import {
   forumModerationSchema,
@@ -23,14 +24,31 @@ const DAY = 24 * 60 * 60_000;
 
 /** Quien publica: cuenta profesional (con o sin plan), no bloqueada. */
 async function authorForAction() {
-  const v = await getForumViewer();
-  if (v.kind === "pro") {
-    if (v.blocked) throw new Error("No autorizado");
-    return v;
-  }
-  if (v.kind === "admin" && v.professionalId)
-    return { ...v, professionalId: v.professionalId, blocked: false };
-  throw new Error("No autorizado");
+  const a = await forumAuthor();
+  if (!a) throw new Error("No autorizado");
+  return a;
+}
+
+/** Los PDF tienen que ser de quien publica y estar sueltos (no usados en otra publicación). */
+async function looseAttachments(professionalId: string, ids: string[] | undefined) {
+  const unique = [...new Set(ids ?? [])];
+  if (!unique.length) return [];
+  const found = await prisma.forumAttachment.findMany({
+    where: { id: { in: unique }, uploaderId: professionalId, threadId: null, replyId: null },
+    select: { id: true },
+  });
+  return found.length === unique.length ? unique : null;
+}
+
+/** Borra del almacenamiento los PDF de algo que se eliminó (después de responder). */
+function dropFiles(keys: string[]) {
+  if (!keys.length) return;
+  after(async () => {
+    for (const k of keys)
+      await storage()
+        .delete(k)
+        .catch(() => {});
+  });
 }
 
 /** Las reglas se aceptan una vez; queda registrado cuándo. */
@@ -69,6 +87,8 @@ export async function createForumThread(input: ForumThreadInput) {
       where: { authorId: a.professionalId, createdAt: { gte: new Date(Date.now() - DAY) } },
     });
     if (today >= FORUM_LIMITS.threadsPerDay) return fail("Ya publicaste mucho hoy. Seguí mañana.");
+    const files = await looseAttachments(a.professionalId, v.attachments);
+    if (!files) return fail("No encontramos alguno de los PDF. Volvé a subirlo.");
 
     const thread = await prisma.forumThread.create({
       data: {
@@ -79,6 +99,7 @@ export async function createForumThread(input: ForumThreadInput) {
         visibility: v.visibility,
         title: v.title,
         body: v.body,
+        attachments: { connect: files.map((id) => ({ id })) },
       },
       select: { id: true, slug: true },
     });
@@ -116,11 +137,18 @@ export async function createForumReply(input: ForumReplyInput) {
       where: { authorId: a.professionalId, createdAt: { gte: new Date(Date.now() - DAY) } },
     });
     if (today >= FORUM_LIMITS.repliesPerDay) return fail("Ya respondiste mucho hoy. Seguí mañana.");
+    const files = await looseAttachments(a.professionalId, v.attachments);
+    if (!files) return fail("No encontramos alguno de los PDF. Volvé a subirlo.");
 
     const now = new Date();
     const [reply] = await prisma.$transaction([
       prisma.forumReply.create({
-        data: { threadId: thread.id, authorId: a.professionalId, body: v.body },
+        data: {
+          threadId: thread.id,
+          authorId: a.professionalId,
+          body: v.body,
+          attachments: { connect: files.map((id) => ({ id })) },
+        },
         select: { id: true },
       }),
       prisma.forumThread.update({
@@ -170,7 +198,12 @@ export async function deleteMyForumPost(target: "thread" | "reply", id: string) 
         select: { id: true },
       });
       if (!t) return fail("No encontramos esa publicación");
+      const files = await prisma.forumAttachment.findMany({
+        where: { OR: [{ threadId: t.id }, { reply: { threadId: t.id } }] },
+        select: { storageKey: true },
+      });
       await prisma.forumThread.delete({ where: { id: t.id } });
+      dropFiles(files.map((f) => f.storageKey));
       await audit({
         actorId: a.userId,
         action: "delete",
@@ -182,7 +215,12 @@ export async function deleteMyForumPost(target: "thread" | "reply", id: string) 
     }
     const r = await prisma.forumReply.findFirst({
       where: { id: String(id), authorId: a.professionalId },
-      select: { id: true, status: true, thread: { select: { id: true, slug: true } } },
+      select: {
+        id: true,
+        status: true,
+        thread: { select: { id: true, slug: true } },
+        attachments: { select: { storageKey: true } },
+      },
     });
     if (!r) return fail("No encontramos esa respuesta");
     await prisma.$transaction([
@@ -196,6 +234,7 @@ export async function deleteMyForumPost(target: "thread" | "reply", id: string) 
           ]
         : []),
     ]);
+    dropFiles(r.attachments.map((f) => f.storageKey));
     await audit({ actorId: a.userId, action: "delete", entityType: "ForumReply", entityId: r.id });
     revalidateForum(r.thread.slug);
     return ok(undefined);
@@ -349,6 +388,21 @@ export async function dismissForumReport(id: string) {
     });
     await audit({ actorId: admin.id, action: "update", entityType: "ForumReport", entityId: id });
     revalidatePath("/admin/comunidad");
+    return ok(undefined);
+  });
+}
+
+/** Saca un PDF que se subió pero todavía no se publicó (la "x" del formulario). */
+export async function discardForumUpload(id: string) {
+  return safe(async () => {
+    const a = await authorForAction();
+    const att = await prisma.forumAttachment.findFirst({
+      where: { id: String(id), uploaderId: a.professionalId, threadId: null, replyId: null },
+      select: { id: true, storageKey: true },
+    });
+    if (!att) return ok(undefined);
+    await prisma.forumAttachment.delete({ where: { id: att.id } });
+    dropFiles([att.storageKey]);
     return ok(undefined);
   });
 }

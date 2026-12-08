@@ -302,6 +302,7 @@ model ProfessionalProfile {
   communityItems      CommunityItem[]
   forumThreads        ForumThread[]
   forumReplies        ForumReply[]
+  forumAttachments    ForumAttachment[]
   emotionOverride     EmotionNodeOverride[]
   appointments        Appointment[]
   clinicalRecords     ClinicalRecord[]
@@ -997,6 +998,7 @@ model ForumThread {
   updatedAt      DateTime            @updatedAt
   replies        ForumReply[]
   reports        ForumReport[]
+  attachments    ForumAttachment[]
 
   @@index([status, lastActivityAt])
   @@index([authorId, createdAt])
@@ -1014,9 +1016,31 @@ model ForumReply {
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
   reports      ForumReport[]
+  attachments  ForumAttachment[]
 
   @@index([threadId, createdAt])
   @@index([authorId, createdAt])
+}
+
+/// PDF adjunto a un hilo o a una respuesta. Se sube antes de publicar (queda suelto, sin hilo
+/// ni respuesta) y se engancha al publicar. Se sirve por /api/files con la misma visibilidad
+/// que lo que lo contiene.
+model ForumAttachment {
+  id         String              @id @default(cuid())
+  storageKey String              @unique
+  fileName   String
+  sizeBytes  Int
+  uploaderId String
+  uploader   ProfessionalProfile @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  threadId   String?
+  thread     ForumThread?        @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  replyId    String?
+  reply      ForumReply?         @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  createdAt  DateTime            @default(now())
+
+  @@index([uploaderId, createdAt])
+  @@index([threadId])
+  @@index([replyId])
 }
 
 /// "Reportar": le avisa al admin, que oculta lo reportado o descarta el reporte.

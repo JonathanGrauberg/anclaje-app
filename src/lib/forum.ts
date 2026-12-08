@@ -42,8 +42,8 @@ export const getForumViewer = cache(async (): Promise<ForumViewer> => {
   };
 });
 
-/** ¿Puede ver los hilos "solo colegas"? */
-export const seesColleagues = (v: ForumViewer) => v.kind === "pro" || v.kind === "admin";
+export { cleanPdfName, forumAttachmentVisible, seesColleagues } from "./forum-access";
+import { seesColleagues } from "./forum-access";
 
 /** Filtro de lo que se lista para este visitante (lo oculto por el admin no se lista nunca). */
 export function visibleThreadsWhere(v: ForumViewer) {
@@ -98,4 +98,19 @@ export async function sitemapThreads() {
   });
 }
 
-export const FORUM_LIMITS = { threadsPerDay: 5, repliesPerDay: 40 } as const;
+export const FORUM_LIMITS = {
+  /** PDFs por publicación o respuesta, y subidas por día. */
+  attachmentsPerPost: 3,
+  uploadsPerDay: 20,
+  threadsPerDay: 5,
+  repliesPerDay: 40,
+} as const;
+
+/** Quien puede publicar: cuenta profesional (con o sin plan) no bloqueada, o admin con perfil. */
+export async function forumAuthor() {
+  const v = await getForumViewer();
+  if (v.kind === "pro" && !v.blocked) return v;
+  if (v.kind === "admin" && v.professionalId)
+    return { ...v, professionalId: v.professionalId, blocked: false };
+  return null;
+}
