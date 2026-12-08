@@ -119,6 +119,12 @@ export default async function PublicProfilePage({ params }: PageProps<"/profesio
         <Link href="/" aria-label="Anclaje, inicio">
           <Logo withText />
         </Link>
+        <Link
+          href="/profesionales"
+          className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+        >
+          Ver más profesionales
+        </Link>
       </header>
 
       <main className="mx-auto grid w-full max-w-5xl flex-1 gap-6 px-5 pb-16 lg:grid-cols-[1fr_22rem] lg:items-start">

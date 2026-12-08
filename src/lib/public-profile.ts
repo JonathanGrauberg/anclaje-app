@@ -84,22 +84,53 @@ export const getPublicProfile = cache(async (slug: string) => {
 
 export type PublicProfile = NonNullable<Awaited<ReturnType<typeof getPublicProfile>>>;
 
+const listedWhere = {
+  publicProfile: true,
+  slug: { not: null },
+  verifiedAt: { not: null },
+  accessBlocked: false,
+  user: { role: "PROFESSIONAL" },
+} as const;
+
 /** Perfiles que se ven (para el sitemap). */
 export async function listedProfiles() {
   const pros = await prisma.professionalProfile.findMany({
-    where: {
-      publicProfile: true,
-      slug: { not: null },
-      verifiedAt: { not: null },
-      accessBlocked: false,
-      user: { role: "PROFESSIONAL" },
-    },
+    where: listedWhere,
     select: { id: true, slug: true, updatedAt: true },
   });
   const out = [];
   for (const p of pros) if ((await getBilling(p.id)).access) out.push(p);
   return out;
 }
+
+/** Lo que muestra cada tarjeta del listado /profesionales (mismas reglas que el perfil). */
+export const directoryProfiles = cache(async () => {
+  const pros = await prisma.professionalProfile.findMany({
+    where: listedWhere,
+    orderBy: { displayName: "asc" },
+    select: {
+      id: true,
+      slug: true,
+      displayName: true,
+      photoKey: true,
+      headline: true,
+      approaches: true,
+      audiences: true,
+      city: true,
+      province: true,
+      inPerson: true,
+      online: true,
+      coverage: true,
+      acceptsRequests: true,
+      licenseNumber: true,
+    },
+  });
+  const out = [];
+  for (const p of pros) if ((await getBilling(p.id)).access) out.push({ ...p, slug: p.slug! });
+  return out;
+});
+
+export type DirectoryProfile = Awaited<ReturnType<typeof directoryProfiles>>[number];
 
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 export const newToken = () => randomBytes(24).toString("base64url");

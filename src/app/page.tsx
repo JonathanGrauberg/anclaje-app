@@ -32,6 +32,7 @@ import {
 } from "@/lib/launch";
 import { getSession, homeForRole, type Role } from "@/lib/session";
 import { SITE_URL } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 const TITLE = "Anclaje · App para psicólogas, psicólogos y sus pacientes";
 const DESCRIPTION =
@@ -261,11 +262,20 @@ export default async function Home() {
                 <Logo withText className="text-white" />
               </Link>
               <div className="flex items-center gap-1 sm:gap-2">
-                {NAV.map(([href, label]) => (
+                <Link
+                  href="/profesionales"
+                  className="mr-1 hidden rounded-full bg-[#fcc107] px-4 py-2 text-sm font-semibold tracking-wide whitespace-nowrap text-[#1e3331] uppercase shadow-sm transition-transform hover:-translate-y-0.5 lg:block"
+                >
+                  Terapia online
+                </Link>
+                {NAV.map(([href, label, from]) => (
                   <a
                     key={href}
                     href={href}
-                    className="hidden rounded-lg px-3 py-2 text-sm font-medium tracking-wide text-white/85 uppercase hover:text-white md:block"
+                    className={cn(
+                      "hidden rounded-lg px-2.5 py-2 text-sm font-medium tracking-wide whitespace-nowrap text-white/85 uppercase hover:text-white",
+                      NAV_FROM[from ?? "lg"],
+                    )}
                   >
                     {label}
                   </a>
@@ -286,8 +296,15 @@ export default async function Home() {
                 )}
               </div>
             </nav>
-            {/* En el celu el menú de arriba no entra: dejamos a mano las secciones abiertas. */}
-            <div className="mx-auto flex max-w-7xl gap-2 px-4 sm:px-8 md:hidden">
+            {/* En el celu y la tablet el menú de arriba no entra: dejamos a mano las secciones
+                abiertas. */}
+            <div className="mx-auto flex max-w-7xl flex-wrap gap-2 px-4 sm:px-8 lg:hidden">
+              <Link
+                href="/profesionales"
+                className="rounded-full bg-[#fcc107] px-3 py-1.5 text-xs font-semibold tracking-wide text-[#1e3331] uppercase shadow-sm"
+              >
+                Terapia online
+              </Link>
               {(
                 [
                   ["/comunidad", "Comunidad"],
@@ -806,6 +823,9 @@ export default async function Home() {
             (todo el país), gratis las 24 h.
           </p>
           <nav aria-label="Más de Anclaje" className="flex flex-col gap-2">
+            <Link href="/profesionales" className="font-medium text-white hover:underline">
+              Terapia online: encontrá profesional
+            </Link>
             <Link href="/comunidad" className="font-medium text-white hover:underline">
               Comunidad
             </Link>
@@ -900,15 +920,18 @@ const PLAN_FEATURES = [
   "Todo cifrado y con acceso solo tuyo",
 ];
 
-const NAV = [
-  ["#como-funciona", "Cómo funciona"],
-  ["#app-paciente", "Lo que ve tu paciente"],
+/** Desde qué ancho se ve cada link (las clases enteras, para que Tailwind las encuentre). Las
+ * secciones de la misma página que no entran («Lo que ve tu paciente», «Seguridad») quedan a un
+ * scroll de distancia. */
+const NAV_FROM = { lg: "lg:block", xl: "xl:block" } as const;
+
+const NAV: [string, string, (keyof typeof NAV_FROM)?][] = [
+  ["#como-funciona", "Cómo funciona", "xl"],
   ["#planes", "Precios"],
-  ["#seguridad", "Seguridad"],
   ["/comunidad", "Comunidad"],
   ["/recursos", "Recursos"],
   ["#probar", "Contacto"],
-] as const;
+];
 
 /** Tarjeta grande verde de cada lado (con su living) y debajo lo que incluye. */
 function SideCard({

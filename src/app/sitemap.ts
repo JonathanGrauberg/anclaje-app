@@ -4,8 +4,8 @@ import { PRINTABLES } from "@/lib/printables";
 import { listedProfiles } from "@/lib/public-profile";
 import { SITE_URL } from "@/lib/site";
 
-// La landing, los perfiles públicos de las profesionales que lo activaron, la Comunidad y los
-// imprimibles.
+// La landing, el listado y los perfiles públicos de las profesionales que lo activaron, la
+// Comunidad y los imprimibles.
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/comunidad`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/recursos`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/profesionales`, changeFrequency: "weekly", priority: 0.8 },
     ...PRINTABLES.map((p) => ({
       url: `${SITE_URL}/recursos/${p.slug}`,
       changeFrequency: "monthly" as const,

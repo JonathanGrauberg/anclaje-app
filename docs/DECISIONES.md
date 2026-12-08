@@ -762,3 +762,20 @@ sin hilo en la Comunidad.
 
 Ya estaban en el menú de escritorio; en el celu se ocultaban. Ahora aparecen como dos botones bajo
 el logo en mobile y como links en el pie.
+
+## Listado público de profesionales («Terapia online»)
+
+`/profesionales` lista a las profesionales con perfil público, con las mismas reglas que el perfil
+individual: `publicProfile`, matrícula verificada (`verifiedAt`), sin `accessBlocked`, rol
+`PROFESSIONAL` y acceso al panel según el cobro. Se resuelve en el servidor (`directoryProfiles()`
+en `src/lib/public-profile.ts`); la tarjeta solo usa datos que ella eligió publicar (foto, nombre,
+título, enfoques, a quiénes atiende, ciudad, provincia, modalidad y cobertura). Los filtros
+(nombre/ciudad/tema, provincia, online/presencial y obra social) viajan por la URL con un form GET
+(anda sin JavaScript) y se aplican en el servidor con la lógica pura de `src/lib/directory.ts`.
+La obra social se busca como texto dentro de `coverage`, que es libre. El desplegable de provincias
+muestra solo las que tienen alguna profesional. Orden alfabético por nombre: no hay ranking ni
+destacados pagos. En la landing aparece como botón amarillo «Terapia online» (escritorio y
+celular), en el pie y en la barra lateral de la Comunidad; el perfil individual linkea de vuelta.
+Para que el botón entre en el menú de escritorio, «Lo que ve tu paciente» y «Seguridad» salen del
+menú de arriba (son secciones de la misma landing) y «Cómo funciona» aparece desde `xl`; entre
+768 y 1023 px se usan los botones de celular, porque el menú completo se desbordaba.

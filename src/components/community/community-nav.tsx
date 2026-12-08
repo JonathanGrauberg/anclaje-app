@@ -1,6 +1,15 @@
 "use client";
 
-import { BookOpen, Home, LayoutDashboard, LogIn, PenLine, ScrollText, Search } from "lucide-react";
+import {
+  BookOpen,
+  Home,
+  LayoutDashboard,
+  LogIn,
+  PenLine,
+  ScrollText,
+  Search,
+  Video,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -17,6 +26,7 @@ export function SidebarNav({ panel, canPost }: Props) {
   const items = [
     { href: "/comunidad", label: "Inicio", icon: Home },
     { href: "/recursos", label: "Recursos", icon: BookOpen },
+    { href: "/profesionales", label: "Terapia online", icon: Video },
     { href: "/comunidad/reglas", label: "Reglas", icon: ScrollText },
     ...(panel ? [{ href: panel, label: "Mi panel", icon: LayoutDashboard }] : []),
   ];

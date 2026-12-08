@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
-// Solo la landing, los perfiles públicos (/profesionales/…), la Comunidad y los Recursos son para
-// buscadores. Lo demás es la app (con datos privados): que los buscadores ni la
+// Solo la landing, el listado y los perfiles públicos (/profesionales…), la Comunidad y los
+// Recursos son para buscadores. Lo demás es la app (con datos privados): que los buscadores ni la
 // recorran. Igual, esas pantallas también llevan noindex por si alguien enlaza una.
 export default function robots(): MetadataRoute.Robots {
   return {
