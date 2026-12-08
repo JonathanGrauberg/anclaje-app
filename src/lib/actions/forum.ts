@@ -90,10 +90,14 @@ export async function createForumThread(input: ForumThreadInput) {
     const v = parsed.data;
     if (!(await ensureRules(a.professionalId, a.rulesAt, v.rules)))
       return fail("Aceptá las reglas de la Comunidad para publicar.");
-    const today = await prisma.forumThread.count({
-      where: { authorId: a.professionalId, createdAt: { gte: new Date(Date.now() - DAY) } },
-    });
-    if (today >= FORUM_LIMITS.threadsPerDay) return fail("Ya publicaste mucho hoy. Seguí mañana.");
+    // La cuenta oficial del equipo (admin) no tiene tope diario: publica materiales en tanda.
+    if (a.kind !== "admin") {
+      const today = await prisma.forumThread.count({
+        where: { authorId: a.professionalId, createdAt: { gte: new Date(Date.now() - DAY) } },
+      });
+      if (today >= FORUM_LIMITS.threadsPerDay)
+        return fail("Ya publicaste mucho hoy. Seguí mañana.");
+    }
     const files = await looseAttachments(a.professionalId, v.attachments);
     if (!files) return fail("No encontramos alguno de los PDF. Volvé a subirlo.");
 

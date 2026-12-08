@@ -740,3 +740,14 @@ salvo que se indique lo contrario.
   generar ese PDF (`npm run gen:recursos -- mapa-de-red-de-apoyo`).
 - Sin rachas ni puntajes: la guía de TDAH aclara que no diagnostica y que la medicación la indica un
   médico; comunicación en pareja deriva a la línea 144 ante violencia.
+
+## Sin tope diario para la cuenta del equipo en la Comunidad
+
+El límite de 5 publicaciones cada 24 horas es contra el spam de cuentas profesionales. La cuenta
+oficial (admin, «Equipo .anclaje») publica los materiales nuevos en tanda, así que no lo tiene. El
+tope de respuestas sigue igual para todos.
+
+## Mapa corporal en 4 hojas
+
+Se amplió con «Mi mapa de hoy», «Antes y después» y una guía. La investigación (Nummenmaa y otros,
+2014) se resume con palabras propias y se cita; no se redibuja su figura.
