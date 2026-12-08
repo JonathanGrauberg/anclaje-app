@@ -7,7 +7,11 @@ import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { savePublicProfile, setProfilePhoto } from "@/lib/actions/public-profile";
+import {
+  savePublicProfile,
+  setProfilePhoto,
+  setPublicProfileVisible,
+} from "@/lib/actions/public-profile";
 import { JURISDICTIONS } from "@/lib/licenses";
 import {
   AUDIENCES,
@@ -151,6 +155,8 @@ export function PublicProfileForm({
     set("education", fn(v.education));
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [visibility, setVisibility] = useState<{ ok: boolean; text: string } | null>(null);
+  const [togglePending, startToggle] = useTransition();
   const [pending, start] = useTransition();
   const set = <K extends keyof Initial>(k: K, value: Initial[K]) => {
     setSaved(false);
@@ -197,9 +203,37 @@ export function PublicProfileForm({
         <Switch
           id={`${uid}-on`}
           checked={v.publicProfile}
-          onCheckedChange={(c) => set("publicProfile", c)}
+          disabled={togglePending}
+          onCheckedChange={(c) => {
+            // Se guarda al instante: apagarlo no puede depender de acordarse de «Guardar».
+            set("publicProfile", c);
+            setVisibility(null);
+            startToggle(async () => {
+              const res = await setPublicProfileVisible(c);
+              if (!res.ok) {
+                set("publicProfile", !c);
+                setVisibility({ ok: false, text: res.error });
+                return;
+              }
+              setVisibility({
+                ok: true,
+                text: c ? "Listo: tu perfil está publicado." : "Listo: tu perfil ya no se ve.",
+              });
+              router.refresh();
+            });
+          }}
         />
       </div>
+      {visibility && (
+        <p
+          role="status"
+          className={
+            visibility.ok ? "text-primary -mt-3 text-sm" : "text-destructive -mt-3 text-sm"
+          }
+        >
+          {visibility.text}
+        </p>
+      )}
 
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-2 text-lg font-semibold">Cómo te presentás</legend>

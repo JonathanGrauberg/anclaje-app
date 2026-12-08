@@ -58,6 +58,7 @@ export async function savePublicProfile(input: PublicProfileInput) {
       meta: { publicProfile: v.publicProfile },
     });
     revalidatePath("/pro/perfil-publico");
+    revalidatePath("/profesionales");
     revalidatePath(`/profesionales/${v.slug}`);
     if (before.slug && before.slug !== v.slug) revalidatePath(`/profesionales/${before.slug}`);
     return ok({ slug: v.slug });
@@ -97,6 +98,38 @@ export async function setProfilePhoto(storageKey: string | null) {
     });
     revalidatePath("/pro/perfil-publico");
     if (before.slug) revalidatePath(`/profesionales/${before.slug}`);
+    return ok(undefined);
+  });
+}
+
+/**
+ * Prende o apaga el perfil público al instante (el interruptor no espera a «Guardar»). Para
+ * prenderlo, el perfil ya tiene que estar guardado con dirección y modalidad.
+ */
+export async function setPublicProfileVisible(on: boolean) {
+  return safe(async () => {
+    if (typeof on !== "boolean") return fail("Dato inválido.");
+    const { userId, professional } = await professionalForAction();
+    const p = await prisma.professionalProfile.findUniqueOrThrow({
+      where: { id: professional.id },
+      select: { slug: true, inPerson: true, online: true },
+    });
+    if (on && (!p.slug || (!p.inPerson && !p.online)))
+      return fail("Completá tu perfil y tocá «Guardar» para publicarlo.");
+    await prisma.professionalProfile.update({
+      where: { id: professional.id },
+      data: { publicProfile: on },
+    });
+    await audit({
+      actorId: userId,
+      action: "update",
+      entityType: "PublicProfile",
+      entityId: professional.id,
+      meta: { publicProfile: on },
+    });
+    revalidatePath("/pro/perfil-publico");
+    revalidatePath("/profesionales");
+    if (p.slug) revalidatePath(`/profesionales/${p.slug}`);
     return ok(undefined);
   });
 }
