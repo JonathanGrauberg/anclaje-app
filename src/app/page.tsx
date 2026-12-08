@@ -282,14 +282,14 @@ export default async function Home() {
                 ))}
                 <Link
                   href={panel ?? "/ingresar"}
-                  className="ml-2 rounded-md border border-white/70 px-4 py-2 text-sm font-medium tracking-wide uppercase transition-colors hover:bg-white/10"
+                  className="ml-1 rounded-md border border-white/70 px-4 py-2 text-sm font-medium tracking-wide whitespace-nowrap uppercase transition-colors hover:bg-white/10 xl:ml-2"
                 >
                   {panel ? "Mi panel" : "Ingresar"}
                 </Link>
                 {!panel && (
                   <Link
                     href="/registrarse?tipo=profesional"
-                    className="hidden rounded-md bg-white px-4 py-2 text-sm font-semibold tracking-wide text-[#1e3331] uppercase transition-colors hover:bg-[#faf7f2] sm:block"
+                    className="hidden rounded-md bg-white px-4 py-2 text-sm font-semibold tracking-wide whitespace-nowrap text-[#1e3331] uppercase transition-colors hover:bg-[#faf7f2] sm:block"
                   >
                     Crear cuenta
                   </Link>
