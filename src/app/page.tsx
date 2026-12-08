@@ -99,6 +99,11 @@ function jsonLd() {
     "@type": "Organization",
     "@id": `${SITE_URL}/#org`,
     name: "Anclaje",
+    // Cómo nos nombran: ayuda a buscadores y asistentes de IA a reconocer la marca.
+    alternateName: [".anclaje", "Anclaje app", "Anclaje psicología"],
+    description:
+      "App argentina para psicólogas, psicólogos y sus pacientes, con un buscador de profesionales con matrícula verificada para terapia online y presencial.",
+    areaServed: { "@type": "Country", name: "Argentina" },
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/icons/icon-512.png`,
     slogan: "Un ancla entre sesión y sesión",
@@ -108,8 +113,18 @@ function jsonLd() {
     "@id": `${SITE_URL}/#web`,
     name: "Anclaje",
     url: `${SITE_URL}/`,
+    alternateName: [".anclaje", "Anclaje app"],
     inLanguage: "es",
     publisher: { "@id": `${SITE_URL}/#org` },
+    // Buscador de profesionales: Google puede ofrecerlo directo en los resultados.
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/profesionales?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
   };
   // "<" escapado para que ningún texto pueda cerrar el <script>.
   return JSON.stringify({ "@context": "https://schema.org", "@graph": [app, org, site] }).replace(
