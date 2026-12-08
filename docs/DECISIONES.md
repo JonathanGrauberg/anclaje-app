@@ -658,7 +658,34 @@ salvo que se indique lo contrario.
 - Freno anti-spam contado en la base (no en memoria, que en Vercel no sirve): 5 hilos y 40 respuestas
   por día por profesional. No hay filtro de palabras: con reportes + bajar alcanza por ahora.
 - Es contenido que la autora elige hacer público, así que **no va cifrado** (si no, no se podría
-  buscar ni indexar). No hay imágenes ni adjuntos todavía (evita fotos de personas y material
-  pirateado); los links `https://` se muestran como links con `rel="nofollow ugc"`.
+  buscar ni indexar). Se pueden adjuntar **solo PDF** (ver abajo); imágenes no, para evitar
+  fotos de personas. Los links `https://` se muestran como links con `rel="nofollow ugc"`.
 - Al responder, a quien abrió el hilo le llega un mail. La "biblioteca colaborativa" (material
   revisado que se copia a la Biblioteca) sigue aparte, dentro del panel, con su revisión previa.
+
+## Adjuntos PDF en el foro (2026-12-08)
+
+- Hasta 3 PDF por publicación o respuesta, de 10 MB cada uno, y 20 subidas por día por persona
+  (contadas en la base). Se valida que sea PDF de verdad (primeros bytes), no por la extensión.
+- El PDF se sube al elegirlo y queda "suelto" (`ForumAttachment` sin hilo ni respuesta) hasta que se
+  publica; solo se puede enganchar a una publicación de quien lo subió. Los sueltos que nunca se
+  publican quedan en el almacenamiento (pendiente: limpiarlos con el cron).
+- Se descargan por `/api/files/forum/…` con la **misma visibilidad que el hilo**: lo público lo baja
+  cualquiera sin cuenta; "solo colegas", profesionales; lo bajado por el admin, solo el admin. Se
+  sirven como descarga (`attachment`), nunca abiertos dentro del sitio.
+- Al borrar un hilo o una respuesta se borran también sus PDF del almacenamiento.
+
+## Imprimibles propios en /recursos (2026-12-08)
+
+- No se copian ni "rediseñan" imprimibles de otros sitios (aunque sean de descarga gratis, tienen
+  derechos reservados). Se hacen hojas propias: las técnicas son clásicas (registro ABC, registro
+  de pensamientos, respiración cuadrada…), los textos y el diseño son de Anclaje. Los datos salen
+  de la app: la rueda (`prisma/data/emotions.json`) y las distorsiones (`distortions.json`).
+- Licencia **CC BY-NC 4.0**: se pueden imprimir y compartir sin fines comerciales, citando Anclaje.
+- Se generan con `npm run gen:recursos` (HTML → PDF con el Chromium de Playwright) y quedan como
+  archivos estáticos en `public/descargas/` (PDF + vista previa JPG). Los textos de cada página
+  están en `src/lib/printables.ts`; para sumar una hoja: agregarla ahí y su diseño en
+  `scripts/printables/build.ts`.
+- Cada imprimible tiene su página indexable (`/recursos/<slug>`) con "para qué sirve" y "cómo
+  usarlo", para que llegue gente desde Google. No se piden datos para descargar.
+- No se incluyen tests validados (PHQ-9, GAD-7…): tienen redacción oficial.

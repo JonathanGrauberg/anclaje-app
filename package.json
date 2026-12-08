@@ -23,7 +23,8 @@
     "gen:vapid": "node scripts/gen-vapid.mjs",
     "cron": "node scripts/cron.mjs",
     "test:e2e": "playwright test",
-    "crear:usuario": "tsx scripts/create-user.ts"
+    "crear:usuario": "tsx scripts/create-user.ts",
+    "gen:recursos": "tsx scripts/printables/build.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1161.0",

@@ -881,6 +881,7 @@ const NAV = [
   ["#planes", "Precios"],
   ["#seguridad", "Seguridad"],
   ["/comunidad", "Comunidad"],
+  ["/recursos", "Recursos"],
   ["#probar", "Contacto"],
 ] as const;
 

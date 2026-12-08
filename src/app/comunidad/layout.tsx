@@ -32,6 +32,12 @@ export default async function CommunityLayout({ children }: LayoutProps<"/comuni
             </Link>
           </div>
           <nav aria-label="Cuenta" className="flex items-center gap-2">
+            <Link
+              href="/recursos"
+              className="text-muted-foreground hover:text-foreground hidden rounded-full px-3 py-2 text-sm font-medium sm:block"
+            >
+              Recursos
+            </Link>
             {panel && (
               <Link
                 href={panel}
