@@ -39,3 +39,10 @@ export function forumAttachmentVisible(
   if (thread.status !== "PUBLISHED" || att.reply?.status === "HIDDEN") return false;
   return thread.visibility === "PUBLIC" || seesColleagues(v);
 }
+
+/** Lo que publica una cuenta admin sale firmado por el equipo, no con un nombre personal. */
+export const FORUM_TEAM_NAME = "Equipo .anclaje";
+
+export function forumAuthorName(author: { displayName: string; user: { role: string } }) {
+  return author.user.role === "ADMIN" ? FORUM_TEAM_NAME : author.displayName;
+}

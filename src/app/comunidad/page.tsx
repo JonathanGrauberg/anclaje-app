@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Badge, EmptyState } from "@/components/ui/misc";
 import { formatDate } from "@/lib/dates";
 import { prisma } from "@/lib/db";
-import { getForumViewer, seesColleagues, visibleThreadsWhere } from "@/lib/forum";
+import { forumAuthorName, getForumViewer, seesColleagues, visibleThreadsWhere } from "@/lib/forum";
 import { cn } from "@/lib/utils";
 import {
   FORUM_CATEGORIES,
@@ -82,7 +82,7 @@ export default async function ForumPage({ searchParams }: PageProps<"/comunidad"
         body: true,
         replyCount: true,
         createdAt: true,
-        author: { select: { displayName: true } },
+        author: { select: { displayName: true, user: { select: { role: true } } } },
       },
     }),
     prisma.forumThread.count({ where }),
@@ -221,7 +221,7 @@ export default async function ForumPage({ searchParams }: PageProps<"/comunidad"
                 <p className="text-muted-foreground text-sm">{excerpt(t.body)}</p>
                 <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-xs">
                   <span>
-                    {t.author.displayName} · {formatDate(t.createdAt)}
+                    {forumAuthorName(t.author)} · {formatDate(t.createdAt)}
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <MessageSquare className="size-3.5" aria-hidden />

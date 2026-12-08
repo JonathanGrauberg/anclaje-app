@@ -674,6 +674,8 @@ salvo que se indique lo contrario.
   cualquiera sin cuenta; "solo colegas", profesionales; lo bajado por el admin, solo el admin. Se
   sirven como descarga (`attachment`), nunca abiertos dentro del sitio.
 - Al borrar un hilo o una respuesta se borran también sus PDF del almacenamiento.
+- Lo que publica una cuenta **admin** sale firmado como **"Equipo .anclaje"** (con la etiqueta
+  "Equipo", sin link a perfil), no con el nombre de su perfil: así no parece una colega inventada.
 
 ## Imprimibles propios en /recursos (2026-12-08)
 

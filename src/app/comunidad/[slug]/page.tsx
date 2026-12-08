@@ -7,7 +7,14 @@ import { MarkdownView } from "@/components/markdown-view";
 import { Badge } from "@/components/ui/misc";
 import { formatDateTime } from "@/lib/dates";
 import { prisma } from "@/lib/db";
-import { authorProfileSlugs, getForumViewer, seesColleagues, type ForumViewer } from "@/lib/forum";
+import {
+  authorProfileSlugs,
+  FORUM_TEAM_NAME,
+  forumAuthorName,
+  getForumViewer,
+  seesColleagues,
+  type ForumViewer,
+} from "@/lib/forum";
 import { SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { FORUM_KIND_LABEL } from "@/lib/validation/forum";
@@ -18,7 +25,7 @@ const getThread = cache(async (slug: string) => {
   return prisma.forumThread.findUnique({
     where: { slug },
     include: {
-      author: { select: { id: true, displayName: true } },
+      author: { select: { id: true, displayName: true, user: { select: { role: true } } } },
       attachments: {
         orderBy: { createdAt: "asc" },
         select: { id: true, storageKey: true, fileName: true, sizeBytes: true },
@@ -27,7 +34,7 @@ const getThread = cache(async (slug: string) => {
         orderBy: { createdAt: "asc" },
         take: 500,
         include: {
-          author: { select: { id: true, displayName: true } },
+          author: { select: { id: true, displayName: true, user: { select: { role: true } } } },
           attachments: {
             orderBy: { createdAt: "asc" },
             select: { id: true, storageKey: true, fileName: true, sizeBytes: true },
@@ -47,17 +54,18 @@ async function threadFor(slug: string, v: ForumViewer) {
   return t;
 }
 
-/** Nombre de la autora, con link a su perfil público si lo tiene activo. */
-function AuthorName({
-  id,
-  name,
-  profiles,
-}: {
-  id: string;
-  name: string;
-  profiles: Map<string, string>;
-}) {
-  const s = profiles.get(id);
+type Author = { id: string; displayName: string; user: { role: string } };
+
+/** Nombre de la autora, con link a su perfil público si lo tiene activo. El admin firma como equipo. */
+function AuthorName({ author, profiles }: { author: Author; profiles: Map<string, string> }) {
+  const name = forumAuthorName(author);
+  if (name === FORUM_TEAM_NAME)
+    return (
+      <span className="text-foreground font-medium">
+        {name} <Badge className="bg-primary-soft text-primary ml-1">Equipo</Badge>
+      </span>
+    );
+  const s = profiles.get(author.id);
   return s ? (
     <Link href={`/profesionales/${s}`} className="text-foreground font-medium hover:underline">
       {name}
@@ -153,7 +161,10 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
           url: `${SITE_URL}/comunidad/${t.slug}`,
           datePublished: t.createdAt.toISOString(),
           dateModified: t.lastActivityAt.toISOString(),
-          author: { "@type": "Person", name: t.author.displayName },
+          author:
+            forumAuthorName(t.author) === FORUM_TEAM_NAME
+              ? { "@type": "Organization", name: FORUM_TEAM_NAME, url: SITE_URL }
+              : { "@type": "Person", name: t.author.displayName },
           interactionStatistic: {
             "@type": "InteractionCounter",
             interactionType: "https://schema.org/CommentAction",
@@ -163,7 +174,10 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
             "@type": "Comment",
             text: plain(r.body, 1000),
             datePublished: r.createdAt.toISOString(),
-            author: { "@type": "Person", name: r.author.displayName },
+            author:
+              forumAuthorName(r.author) === FORUM_TEAM_NAME
+                ? { "@type": "Organization", name: FORUM_TEAM_NAME, url: SITE_URL }
+                : { "@type": "Person", name: r.author.displayName },
           })),
         }
       : null;
@@ -205,8 +219,7 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
         </div>
         <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{t.title}</h1>
         <p className="text-muted-foreground text-sm">
-          <AuthorName id={t.author.id} name={t.author.displayName} profiles={profiles} /> ·{" "}
-          {formatDateTime(t.createdAt)}
+          <AuthorName author={t.author} profiles={profiles} /> · {formatDateTime(t.createdAt)}
         </p>
         <MarkdownView source={t.body} links />
         <Attachments files={t.attachments} />
@@ -242,7 +255,7 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
                   )}
                 >
                   <p className="text-muted-foreground text-sm">
-                    <AuthorName id={r.author.id} name={r.author.displayName} profiles={profiles} />
+                    <AuthorName author={r.author} profiles={profiles} />
                     {r.author.id === t.author.id && (
                       <Badge className="ml-2 bg-transparent">Autora de la publicación</Badge>
                     )}{" "}

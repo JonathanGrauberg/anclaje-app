@@ -5,7 +5,14 @@ import { after } from "next/server";
 import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { appUrl, contactEmail, sendEmailQuietly } from "@/lib/email";
-import { FORUM_LIMITS, forumAuthor, getForumViewer, seesColleagues, threadSlug } from "@/lib/forum";
+import {
+  FORUM_LIMITS,
+  forumAuthor,
+  forumAuthorName,
+  getForumViewer,
+  seesColleagues,
+  threadSlug,
+} from "@/lib/forum";
 import { storage } from "@/lib/storage";
 import { adminForAction } from "@/lib/session";
 import {
@@ -167,7 +174,7 @@ export async function createForumReply(input: ForumReplyInput) {
     if (thread.authorId !== a.professionalId) {
       const author = await prisma.professionalProfile.findUnique({
         where: { id: a.professionalId },
-        select: { displayName: true },
+        select: { displayName: true, user: { select: { role: true } } },
       });
       after(() =>
         sendEmailQuietly(
@@ -175,7 +182,7 @@ export async function createForumReply(input: ForumReplyInput) {
             to: thread.author.user.email,
             subject: `Anclaje: te respondieron en la Comunidad`,
             text: [
-              `${author?.displayName ?? "Una colega"} respondió a "${thread.title}".`,
+              `${author ? forumAuthorName(author) : "Una colega"} respondió a "${thread.title}".`,
               `\nLeela en: ${appUrl(`/comunidad/${thread.slug}`)}`,
             ].join("\n"),
           },

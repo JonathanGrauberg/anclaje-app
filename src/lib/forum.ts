@@ -42,7 +42,13 @@ export const getForumViewer = cache(async (): Promise<ForumViewer> => {
   };
 });
 
-export { cleanPdfName, forumAttachmentVisible, seesColleagues } from "./forum-access";
+export {
+  cleanPdfName,
+  FORUM_TEAM_NAME,
+  forumAttachmentVisible,
+  forumAuthorName,
+  seesColleagues,
+} from "./forum-access";
 import { seesColleagues } from "./forum-access";
 
 /** Filtro de lo que se lista para este visitante (lo oculto por el admin no se lista nunca). */
