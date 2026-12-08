@@ -4,7 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/misc";
-import { PRINTABLES, printableBySlug, printablePdf, printablePreview } from "@/lib/printables";
+import { BingoDrawer } from "@/components/bingo-drawer";
+import {
+  pagesLabel,
+  PRINTABLES,
+  printableBySlug,
+  printableDownloads,
+  printablePreview,
+} from "@/lib/printables";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -37,7 +44,13 @@ export async function generateMetadata({
 export default async function PrintablePage({ params }: PageProps<"/recursos/[slug]">) {
   const p = printableBySlug((await params).slug);
   if (!p) notFound();
-  const others = PRINTABLES.filter((o) => o.slug !== p.slug).slice(0, 3);
+  const downloads = printableDownloads(p);
+  // Tres sugerencias: primero las del mismo tema, después las que siguen en la lista.
+  const rest = PRINTABLES.filter((o) => o.slug !== p.slug);
+  const others = [
+    ...rest.filter((o) => o.topic === p.topic),
+    ...rest.filter((o) => o.topic !== p.topic),
+  ].slice(0, 3);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "DigitalDocument",
@@ -67,7 +80,7 @@ export default async function PrintablePage({ params }: PageProps<"/recursos/[sl
 
       <div className="grid items-start gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <a
-          href={printablePdf(p.slug)}
+          href={downloads[0]!.href}
           className="bg-muted block rounded-3xl p-4 sm:p-6"
           aria-label={`Descargar ${p.title} en PDF`}
         >
@@ -87,7 +100,9 @@ export default async function PrintablePage({ params }: PageProps<"/recursos/[sl
             <Badge className="bg-primary-soft text-primary">{p.topic}</Badge>
             <Badge className="bg-transparent">{p.audience}</Badge>
             <Badge className="bg-transparent">
-              PDF · {p.pages === 1 ? "1 hoja A4" : `${p.pages} hojas A4`}
+              {p.variants
+                ? `PDF · ${p.variants.length} versiones`
+                : `PDF · ${pagesLabel(p.pages)} A4`}
             </Badge>
           </div>
           <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
@@ -98,14 +113,29 @@ export default async function PrintablePage({ params }: PageProps<"/recursos/[sl
               {t}
             </p>
           ))}
-          <a
-            href={printablePdf(p.slug)}
-            download
-            className="bg-primary text-primary-foreground inline-flex h-12 w-fit items-center gap-2 rounded-full px-6 font-semibold shadow-sm hover:brightness-110"
-          >
-            <Download className="size-5" aria-hidden />
-            Descargar PDF gratis
-          </a>
+          <div className="flex flex-wrap gap-3">
+            {downloads.map((d) => (
+              <a
+                key={d.href}
+                href={d.href}
+                download
+                className="bg-primary text-primary-foreground inline-flex min-h-12 w-fit items-center gap-2 rounded-full px-6 py-2 font-semibold shadow-sm hover:brightness-110"
+              >
+                <Download className="size-5 shrink-0" aria-hidden />
+                {d.label ? (
+                  <span className="leading-tight">
+                    {d.label}
+                    <span className="block text-xs font-normal opacity-85">
+                      PDF · {pagesLabel(d.pages)}
+                    </span>
+                  </span>
+                ) : (
+                  "Descargar PDF gratis"
+                )}
+              </a>
+            ))}
+          </div>
+          {p.slug === "bingo-de-emociones" && <BingoDrawer />}
 
           <section aria-labelledby="how" className="bg-card rounded-3xl border p-6">
             <h2 id="how" className="text-lg font-semibold">

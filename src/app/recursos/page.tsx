@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/misc";
-import { PRINTABLES, printablePdf, printablePreview } from "@/lib/printables";
+import { pagesLabel, PRINTABLES, printablePdf, printablePreview } from "@/lib/printables";
 
 export const metadata: Metadata = {
   title: { absolute: "Imprimibles de psicología gratis en PDF | Anclaje" },
   description:
-    "Hojas para imprimir y usar en consultorio: diario de emociones, semáforo, registro ABC, registro de pensamientos, mapa corporal y respiración. Gratis, sin registro.",
+    "Material para imprimir y usar en consultorio: diario de emociones, registro de pensamientos, guía de TDAH, red de apoyo, comunicación en pareja, bingo de emociones y más. Gratis, sin registro.",
   alternates: { canonical: "/recursos" },
   robots: { index: true, follow: true },
   openGraph: {
@@ -62,14 +62,24 @@ export default function ResourcesPage() {
                 </Link>
               </h2>
               <p className="text-muted-foreground flex-1 text-sm">{p.description}</p>
-              <a
-                href={printablePdf(p.slug)}
-                download
-                className="text-primary mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-semibold hover:underline"
-              >
-                <Download className="size-4" aria-hidden />
-                Descargar PDF · {p.pages === 1 ? "1 hoja" : `${p.pages} hojas`}
-              </a>
+              {p.variants ? (
+                <Link
+                  href={`/recursos/${p.slug}`}
+                  className="text-primary mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-semibold hover:underline"
+                >
+                  <Download className="size-4" aria-hidden />
+                  Elegir versión · {p.variants.length} PDF
+                </Link>
+              ) : (
+                <a
+                  href={printablePdf(p.slug)}
+                  download
+                  className="text-primary mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-semibold hover:underline"
+                >
+                  <Download className="size-4" aria-hidden />
+                  Descargar PDF · {pagesLabel(p.pages)}
+                </a>
+              )}
             </div>
           </li>
         ))}

@@ -725,3 +725,18 @@ salvo que se indique lo contrario.
   `x-forwarded-for` trae más de una IP, Better Auth no la reconoce y todas las personas compartirían
   un único contador (5 ingresos por minuto para todo el sitio).
 - En desarrollo los límites son 10 veces más altos (todo viene de 127.0.0.1).
+
+## Siete imprimibles nuevos y más largos (2026-12-08)
+
+- Guía de TDAH (6 hojas), mapa de red de apoyo (3), comunicación en pareja (4), pirámide de Maslow
+  (2), partes de la neurona (2), sopas de letras (4) y bingo de emociones (dos versiones, 18 y 19
+  hojas). Temas parecidos a los de otros sitios, pero **textos, dibujos y diagramación propios**: no
+  se abrieron ni se copiaron PDF de terceros. Se cita a los autores de los modelos (Maslow, Gottman).
+- El generador quedó en piezas: `scripts/printables/kit.ts` (estilos y pie), una hoja o grupo por
+  archivo. Un material puede tener versiones (`variants`): un PDF por versión, `{slug}-{key}.pdf`.
+- Bingo: palabras y preguntas en `src/lib/bingo.ts`, cartones con semilla fija (el PDF sale igual en
+  cada build) y distintos entre sí. La página tiene «Sacar ficha» para jugar desde el celu.
+- La red de apoyo imprime las líneas de `prisma/data/crisis-lines.json`: si cambian, hay que volver a
+  generar ese PDF (`npm run gen:recursos -- mapa-de-red-de-apoyo`).
+- Sin rachas ni puntajes: la guía de TDAH aclara que no diagnostica y que la medicación la indica un
+  médico; comunicación en pareja deriva a la línea 144 ante violencia.

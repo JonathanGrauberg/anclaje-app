@@ -8,7 +8,14 @@ export type Printable = {
   title: string;
   /** Para Google y la tarjeta (≈150 caracteres). */
   description: string;
-  topic: "Emociones" | "Pensamientos" | "Conducta" | "Ansiedad";
+  topic:
+    | "Emociones"
+    | "Pensamientos"
+    | "Conducta"
+    | "Ansiedad"
+    | "Vínculos"
+    | "Psicoeducación"
+    | "Juegos";
   audience: string;
   pages: number;
   /** Párrafos de "Para qué sirve". */
@@ -17,6 +24,8 @@ export type Printable = {
   howTo: string[];
   /** Qué parte de la app hace lo mismo en el celular (si hay). */
   inApp?: string;
+  /** Versiones del mismo material (cada una es un PDF aparte: {slug}-{key}.pdf). */
+  variants?: { key: string; label: string; pages: number }[];
 };
 
 export const PRINTABLES: Printable[] = [
@@ -137,8 +146,154 @@ export const PRINTABLES: Printable[] = [
     ],
     inApp: "el plan de calma",
   },
+  {
+    slug: "guia-tdah-familias-y-docentes",
+    title: "Guía de TDAH para familias y docentes",
+    description:
+      "Guía de 6 hojas: qué es y qué no es el TDAH, señales en casa y en el aula, estrategias concretas, rutina visual y registro de observación. PDF gratis.",
+    topic: "Psicoeducación",
+    audience: "Familias y docentes",
+    pages: 6,
+    about: [
+      "Una guía para acompañar a chicas y chicos con TDAH (o con sospecha de TDAH) en casa y en la escuela: explica qué está pasando por detrás de las conductas y propone estrategias concretas para el día a día.",
+      "Incluye una rutina visual para completar con la chica o el chico y un registro semanal para que la familia y la escuela miren lo mismo. Es material de psicoeducación: no sirve para diagnosticar ni reemplaza una evaluación profesional.",
+    ],
+    howTo: [
+      "Leanla con calma, de a una hoja. No hace falta aplicar todo junto.",
+      "Elijan dos o tres estrategias para probar durante dos semanas.",
+      "Completen la rutina visual junto con la chica o el chico, con sus palabras o dibujos.",
+      "Usen el registro semanal para llevar a la consulta lo que ven en casa y en el aula.",
+    ],
+  },
+  {
+    slug: "mapa-de-red-de-apoyo",
+    title: "Mapa de mi red de apoyo",
+    description:
+      "Círculos para ubicar a las personas que te acompañan, qué ayuda te da cada una y un plan para momentos difíciles con líneas de ayuda. 3 hojas, PDF gratis.",
+    topic: "Vínculos",
+    audience: "Adolescentes y adultos",
+    pages: 3,
+    about: [
+      "Cuando estamos mal, cuesta acordarse de quién está. Este mapa ayuda a verlo en una hoja: quiénes están más cerca, quiénes un poco más lejos y qué tipo de ayuda puede dar cada persona.",
+      "La última hoja es un plan para momentos difíciles: señales de alerta, qué puedo hacer, a quién llamo y las líneas de ayuda gratuitas de Argentina.",
+    ],
+    howTo: [
+      "Escribí tu nombre en el centro y ubicá a las personas según qué tan cerca las sentís hoy.",
+      "Marcá con colores qué tipo de ayuda te da cada una.",
+      "Completá la tabla con cómo contactarlas: en un mal momento no hay que buscar nada.",
+      "Guardá el plan en un lugar a mano y revisalo cada tanto.",
+    ],
+  },
+  {
+    slug: "comunicacion-en-pareja",
+    title: "Comunicación en pareja",
+    description:
+      "Escucha activa, mensajes en primera persona, cómo pedir sin reprochar y cómo frenar una discusión que escala, con ejercicios para hacer de a dos. 4 hojas, PDF gratis.",
+    topic: "Vínculos",
+    audience: "Parejas",
+    pages: 4,
+    about: [
+      "Muchas discusiones de pareja no se trancan por el tema sino por la forma: reproches, defensas, silencios. Este material propone herramientas concretas para hablar y escucharse mejor.",
+      "Trae ejemplos para transformar reproches en pedidos, un acuerdo para pausar las discusiones que escalan y una conversación semanal guiada. No está pensado para situaciones de violencia: en ese caso, la prioridad es la seguridad (línea 144).",
+    ],
+    howTo: [
+      "Léanlo juntos o cada uno por su lado y después conversen qué les resonó.",
+      "Practiquen los mensajes en primera persona con temas chicos antes que con los grandes.",
+      "Acuerden la pausa en un momento tranquilo, no en medio de una discusión.",
+      "Prueben la conversación semanal durante un mes.",
+    ],
+  },
+  {
+    slug: "piramide-de-maslow",
+    title: "Pirámide de Maslow",
+    description:
+      "La pirámide de necesidades explicada para usar en sesión, con ejemplos de cada nivel y una hoja para armar tu propia pirámide y elegir por dónde empezar. PDF gratis.",
+    topic: "Psicoeducación",
+    audience: "Adolescentes y adultos",
+    pages: 2,
+    about: [
+      "Abraham Maslow propuso ordenar las necesidades humanas en niveles: las fisiológicas, la seguridad, la pertenencia, el reconocimiento y la autorrealización. Es un modelo simple que ayuda a pensar qué está faltando cuando algo no anda.",
+      "La primera hoja explica cada nivel con ejemplos y aclara sus límites (no es una escalera rígida). La segunda es para completar: cómo está cada necesidad hoy y un paso chico para cuidarla.",
+    ],
+    howTo: [
+      "Leé los niveles y pensá en ejemplos de tu vida para cada uno.",
+      "En tu pirámide, puntuá de 0 a 10 cómo está cada necesidad hoy.",
+      "Elegí un nivel para cuidar esta semana y escribí un paso concreto.",
+      "Volvé a completarla en un mes y compará.",
+    ],
+  },
+  {
+    slug: "partes-de-la-neurona",
+    title: "Partes de la neurona",
+    description:
+      "Dibujo de una neurona con sus partes explicadas, qué tiene que ver con lo que sentimos y una versión para completar. Ideal para psicoeducación con adolescentes. PDF gratis.",
+    topic: "Psicoeducación",
+    audience: "Adolescentes y adultos",
+    pages: 2,
+    about: [
+      "Entender cómo se comunican las neuronas ayuda a explicar por qué los hábitos se refuerzan con la práctica y por qué el cambio lleva tiempo: el cerebro aprende repitiendo.",
+      "La primera hoja muestra la neurona con sus partes y una explicación breve de cada una. La segunda trae el mismo dibujo para completar, con un banco de palabras.",
+    ],
+    howTo: [
+      "Recorran juntos el dibujo de la primera hoja.",
+      "Conversen la parte de «¿Y esto qué tiene que ver con lo que siento?».",
+      "En la segunda hoja, completá los nombres sin mirar y después corregí.",
+      "Usalo para hablar de cómo se arma un hábito nuevo.",
+    ],
+  },
+  {
+    slug: "sopa-de-letras-emociones",
+    title: "Sopa de letras de emociones",
+    description:
+      "Tres sopas de letras con nombres de emociones, de fácil a difícil, con las soluciones. Para arrancar una sesión o conversar sobre emociones jugando. PDF gratis.",
+    topic: "Juegos",
+    audience: "Niñas, niños y adolescentes",
+    pages: 4,
+    about: [
+      "Buscar palabras es una forma tranquila de empezar a hablar de emociones: cada palabra encontrada puede abrir una pregunta («¿cuándo sentiste esto?»).",
+      "Hay tres niveles: el primero solo tiene palabras en horizontal y vertical, el segundo suma diagonales y el tercero también palabras al revés. La última hoja tiene las soluciones.",
+    ],
+    howTo: [
+      "Elegí el nivel según la edad y las ganas.",
+      "Cada vez que encuentre una palabra, pedile un ejemplo de cuándo la sintió.",
+      "Marquen con un color las emociones agradables y con otro las desagradables.",
+      "Las soluciones están en la última hoja: imprimila aparte.",
+    ],
+  },
+  {
+    slug: "bingo-de-emociones",
+    title: "Bingo de emociones",
+    description:
+      "30 cartones distintos y fichas para recortar con una pregunta para conversar en cada emoción. Versión para chicos y para adolescentes y adultos. PDF gratis.",
+    topic: "Juegos",
+    audience: "Grupos, aulas y familias",
+    pages: 0,
+    variants: [
+      { key: "infancias", label: "Infancias (6 a 11 años)", pages: 18 },
+      { key: "adolescentes-y-adultos", label: "Adolescentes y adultos", pages: 19 },
+    ],
+    about: [
+      "Un bingo donde en lugar de números se cantan emociones. Cada vez que sale una ficha, se lee su pregunta y quien quiera cuenta un momento en que la sintió: el juego sirve de excusa para hablar.",
+      "Cada PDF trae 30 cartones distintos (dos por hoja) y las fichas para recortar. Imprimí solo las hojas de cartones que necesites. La versión para chicos usa cartones de 4×4 y palabras más simples; la de adolescentes y adultos, cartones de 5×5 con casillero libre.",
+    ],
+    howTo: [
+      "Imprimí un cartón por persona y una copia de las fichas para recortar.",
+      "Mezclá las fichas en una bolsa y sacá de a una (o usá el botón «Sacar ficha» de esta página).",
+      "Leé la emoción y su pregunta; quien quiera, responde. Nadie está obligado a contar.",
+      "Gana quien complete una línea o el cartón, según lo que acuerden al empezar.",
+    ],
+  },
 ];
 
 export const printableBySlug = (slug: string) => PRINTABLES.find((p) => p.slug === slug);
-export const printablePdf = (slug: string) => `/descargas/${slug}.pdf`;
+export const printablePdf = (slug: string, variant?: string) =>
+  `/descargas/${slug}${variant ? `-${variant}` : ""}.pdf`;
 export const printablePreview = (slug: string) => `/descargas/${slug}.jpg`;
+
+/** Los PDF para bajar: uno solo o uno por versión. */
+export const printableDownloads = (p: Printable) =>
+  p.variants
+    ? p.variants.map((v) => ({ href: printablePdf(p.slug, v.key), label: v.label, pages: v.pages }))
+    : [{ href: printablePdf(p.slug), label: null, pages: p.pages }];
+
+export const pagesLabel = (n: number) => (n === 1 ? "1 hoja" : `${n} hojas`);
