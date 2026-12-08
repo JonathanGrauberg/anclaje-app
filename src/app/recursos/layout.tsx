@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { TherapyFab } from "@/components/therapy-fab";
 import { getSession, homeForRole, type Role } from "@/lib/session";
 
 // Imprimibles gratis de Anclaje: públicos, sin cuenta.
@@ -41,6 +42,7 @@ export default async function ResourcesLayout({ children }: LayoutProps<"/recurs
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-5 sm:py-10">{children}</main>
+      {!panel && <TherapyFab />}
 
       <footer className="text-muted-foreground border-t px-4 py-6 text-center text-xs">
         <p>

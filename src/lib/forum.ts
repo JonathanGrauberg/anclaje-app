@@ -102,6 +102,16 @@ export async function authorCards(ids: string[]) {
 }
 
 /** Hilos públicos para el sitemap. */
+/** Últimas publicaciones abiertas a todo el mundo (para la landing). */
+export async function latestPublicThreads(take = 4) {
+  return prisma.forumThread.findMany({
+    where: { status: "PUBLISHED", visibility: "PUBLIC" },
+    orderBy: { createdAt: "desc" },
+    take,
+    select: { slug: true, title: true, createdAt: true },
+  });
+}
+
 export async function sitemapThreads() {
   return prisma.forumThread.findMany({
     where: { status: "PUBLISHED", visibility: "PUBLIC" },

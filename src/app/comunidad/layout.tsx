@@ -4,6 +4,7 @@ import { Avatar } from "@/components/avatar";
 import { BottomNav, SidebarNav } from "@/components/community/community-nav";
 import { TeamAvatar } from "@/components/community/post-author";
 import { Logo } from "@/components/logo";
+import { TherapyFab } from "@/components/therapy-fab";
 import { prisma } from "@/lib/db";
 import { FORUM_TEAM_NAME, forumCanPost, getForumViewer } from "@/lib/forum";
 import { avatarUrl } from "@/lib/public-profile";
@@ -112,6 +113,7 @@ export default async function CommunityLayout({ children }: LayoutProps<"/comuni
           )}
         </header>
         <main className="flex-1 pb-28 lg:pb-10">{children}</main>
+        {v.kind === "anon" && <TherapyFab aboveNav />}
         <footer className="text-muted-foreground border-t px-4 pt-5 pb-28 text-center text-xs lg:pb-6 xl:hidden">
           <FooterText />
         </footer>

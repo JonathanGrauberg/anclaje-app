@@ -779,3 +779,12 @@ celular), en el pie y en la barra lateral de la Comunidad; el perfil individual 
 Para que el botón entre en el menú de escritorio, «Lo que ve tu paciente» y «Seguridad» salen del
 menú de arriba (son secciones de la misma landing) y «Cómo funciona» aparece desde `xl`; entre
 768 y 1023 px se usan los botones de celular, porque el menú completo se desbordaba.
+
+## Botón flotante «Terapia online» y sección gratis en la portada
+
+«Terapia online» pasa a ser un botón flotante abajo a la derecha (landing, /recursos y /comunidad),
+con un globito tipo chat que aparece a los 4 segundos y, si se cierra, no vuelve (localStorage). Solo
+lo ven visitantes sin cuenta: a profesionales o pacientes con sesión no les sirve. En el menú queda
+como link común. La portada suma una sección «Gratis, sin cuenta» con seis recursos y las últimas
+publicaciones públicas de la Comunidad, para que se encuentren desde la home (y los buscadores las
+recorran).

@@ -21,6 +21,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { LeadForm } from "@/components/landing/lead-form";
+import { TherapyFab } from "@/components/therapy-fab";
+import { formatAgo } from "@/lib/dates";
+import { latestPublicThreads } from "@/lib/forum";
+import { PRINTABLES, pagesLabel } from "@/lib/printables";
 import { Logo } from "@/components/logo";
 import {
   MIN_MONTHLY,
@@ -219,6 +223,8 @@ export default async function Home() {
   // Si la base no responde, la landing se muestra igual (como sin sesión).
   const session = await getSession().catch(() => null);
   const panel = session ? homeForRole((session.user.role ?? "PATIENT") as Role) : null;
+  const threads = await latestPublicThreads(4).catch(() => []);
+  const now = new Date();
   // Lanzamiento: quien se suma hasta FREE_UNTIL (src/lib/launch.ts) la usa gratis para siempre.
   // Pasada la fecha, no se muestra.
   const daysLeft = freeDaysLeft();
@@ -262,12 +268,6 @@ export default async function Home() {
                 <Logo withText className="text-white" />
               </Link>
               <div className="flex items-center gap-1 sm:gap-2">
-                <Link
-                  href="/profesionales"
-                  className="mr-1 hidden rounded-full bg-[#fcc107] px-4 py-2 text-sm font-semibold tracking-wide whitespace-nowrap text-[#1e3331] uppercase shadow-sm transition-transform hover:-translate-y-0.5 lg:block"
-                >
-                  Terapia online
-                </Link>
                 {NAV.map(([href, label, from]) => (
                   <a
                     key={href}
@@ -299,12 +299,6 @@ export default async function Home() {
             {/* En el celu y la tablet el menú de arriba no entra: dejamos a mano las secciones
                 abiertas. */}
             <div className="mx-auto flex max-w-7xl flex-wrap gap-2 px-4 sm:px-8 lg:hidden">
-              <Link
-                href="/profesionales"
-                className="rounded-full bg-[#fcc107] px-3 py-1.5 text-xs font-semibold tracking-wide text-[#1e3331] uppercase shadow-sm"
-              >
-                Terapia online
-              </Link>
               {(
                 [
                   ["/comunidad", "Comunidad"],
@@ -616,6 +610,101 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* Lo abierto a todo el mundo: recursos para imprimir y la Comunidad. También sirve para
+            que los buscadores encuentren esas secciones desde la portada. */}
+        <section id="gratis" className="scroll-mt-8">
+          <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-20 sm:px-8 md:py-28">
+            <div className="flex max-w-2xl flex-col gap-3">
+              <p className="text-primary text-sm font-semibold tracking-widest uppercase">
+                Gratis, sin cuenta
+              </p>
+              <h2 className="text-4xl font-extrabold tracking-[-0.035em] text-balance sm:text-5xl">
+                Material para tu consultorio y colegas con quienes pensarlo
+              </h2>
+              <p className="text-muted-foreground text-lg">
+                Aunque todavía no uses la app, podés descargar imprimibles y sumarte a la Comunidad.
+              </p>
+            </div>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="bg-card flex flex-col gap-5 rounded-3xl border p-6 sm:p-8">
+                <div className="flex items-center gap-3">
+                  <span className="bg-primary-soft text-primary flex size-11 items-center justify-center rounded-2xl">
+                    <ScrollText className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-bold">Recursos para imprimir</h3>
+                    <p className="text-muted-foreground text-sm">
+                      {PRINTABLES.length} materiales en PDF, gratis
+                    </p>
+                  </div>
+                </div>
+                <ul className="divide-y">
+                  {PRINTABLES.slice(0, 6).map((p) => (
+                    <li key={p.slug}>
+                      <Link
+                        href={`/recursos/${p.slug}`}
+                        className="flex items-center justify-between gap-3 py-2.5 hover:underline"
+                      >
+                        <span className="font-medium">{p.title}</span>
+                        <span className="text-muted-foreground shrink-0 text-xs">
+                          {p.topic} · {pagesLabel(p.variants?.[0]?.pages ?? p.pages)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/recursos"
+                  className="bg-primary text-primary-foreground mt-auto inline-flex h-12 w-fit items-center rounded-full px-6 font-semibold shadow-sm hover:brightness-110"
+                >
+                  Ver los {PRINTABLES.length} recursos
+                </Link>
+              </div>
+              <div className="bg-card flex flex-col gap-5 rounded-3xl border p-6 sm:p-8">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-11 items-center justify-center rounded-2xl bg-[#fdf0c4] text-[#6b5310]">
+                    <MessageSquareHeart className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-bold">Comunidad</h3>
+                    <p className="text-muted-foreground text-sm">
+                      Preguntas, material y aportes entre colegas de la psicología
+                    </p>
+                  </div>
+                </div>
+                {threads.length > 0 ? (
+                  <ul className="divide-y">
+                    {threads.map((t) => (
+                      <li key={t.slug}>
+                        <Link
+                          href={`/comunidad/${t.slug}`}
+                          className="flex items-center justify-between gap-3 py-2.5 hover:underline"
+                        >
+                          <span className="font-medium">{t.title}</span>
+                          <span className="text-muted-foreground shrink-0 text-xs">
+                            {formatAgo(t.createdAt, now)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted-foreground">
+                    Un espacio para hacer preguntas de consultorio, pedir material y compartir lo
+                    que te sirve.
+                  </p>
+                )}
+                <Link
+                  href="/comunidad"
+                  className="mt-auto inline-flex h-12 w-fit items-center rounded-full border px-6 font-semibold hover:bg-[#f1ece4]"
+                >
+                  Entrar a la Comunidad
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Planes: precios para quien se sume desde diciembre; tachados mientras dure la promo */}
         <section id="planes" className="scroll-mt-8 bg-[#f1ece4]">
           <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-20 sm:px-8 md:py-28">
@@ -810,6 +899,8 @@ export default async function Home() {
         </section>
       </main>
 
+      {/* Para quien busca terapia: no se lo mostramos a quien ya tiene cuenta. */}
+      {!panel && <TherapyFab />}
       <footer className="bg-[#1e3331] text-white/75">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-12 text-sm sm:px-8 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col gap-2 text-white">
@@ -926,6 +1017,7 @@ const PLAN_FEATURES = [
 const NAV_FROM = { lg: "lg:block", xl: "xl:block" } as const;
 
 const NAV: [string, string, (keyof typeof NAV_FROM)?][] = [
+  ["/profesionales", "Terapia online"],
   ["#como-funciona", "Cómo funciona", "xl"],
   ["#planes", "Precios"],
   ["/comunidad", "Comunidad"],
