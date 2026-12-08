@@ -13,7 +13,7 @@ import { JURISDICTIONS, type Jurisdiction } from "@/lib/licenses";
 const selectClass = "border-input bg-card h-11 rounded-xl border px-3 text-sm";
 
 /** Alta de una profesional: sus datos, su matrícula y su contraseña. Entra directo al panel. */
-export function ProSignUpForm() {
+export function ProSignUpForm({ next }: { next?: string | null }) {
   const router = useRouter();
   const [v, setV] = useState({
     fullName: "",
@@ -89,7 +89,7 @@ export function ProSignUpForm() {
                 email: res.data.email,
                 password: v.password,
               });
-              router.replace(signInError ? "/ingresar" : "/pro");
+              router.replace(signInError ? "/ingresar" : (next ?? "/pro"));
               router.refresh();
             });
           }}

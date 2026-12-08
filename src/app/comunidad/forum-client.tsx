@@ -1,9 +1,20 @@
 "use client";
 
-import { EyeOff, Eye, FileText, Flag, Paperclip, Send, Trash2, X } from "lucide-react";
+import {
+  EyeOff,
+  Eye,
+  FileText,
+  Flag,
+  LogIn,
+  Paperclip,
+  Send,
+  Trash2,
+  UserPlus,
+  X,
+} from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/input";
 import {
@@ -14,6 +25,7 @@ import {
   moderateForumPost,
   reportForumPost,
 } from "@/lib/actions/forum";
+import { signIn } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import {
   FORUM_CATEGORIES,
@@ -163,7 +175,104 @@ function PdfAttachments({ files, onChange }: { files: Upload[]; onChange: (f: Up
   );
 }
 
-export function NewThreadForm({ needsRules }: { needsRules: boolean }) {
+/** Quién está escribiendo: profesional (publica), o alguien sin sesión (se le pide ingresar). */
+export type ForumAccount = "pro" | "anon";
+
+/**
+ * Borrador en este dispositivo: si alguien escribe sin sesión y va a ingresar, al volver encuentra
+ * su texto. Se borra al publicar.
+ */
+function useDraft<T extends object>(key: string, value: T, restore: (v: Partial<T>) => void) {
+  const loaded = useRef(false);
+  useEffect(() => {
+    if (loaded.current) return;
+    loaded.current = true;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) restore(JSON.parse(raw) as Partial<T>);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  const json = JSON.stringify(value);
+  useEffect(() => {
+    if (!loaded.current) return;
+    try {
+      const empty = Object.values(JSON.parse(json)).every(
+        (v) => !v || v === "QUESTION" || v === "PUBLIC",
+      );
+      if (empty) localStorage.removeItem(key);
+      else localStorage.setItem(key, json);
+    } catch {}
+  }, [key, json]);
+  return () => {
+    try {
+      localStorage.removeItem(key);
+    } catch {}
+  };
+}
+
+/** Para publicar hay que ingresar: con la cuenta de Anclaje, con Google o creando una. */
+function SignInPrompt({ googleEnabled }: { googleEnabled: boolean }) {
+  const path = usePathname();
+  const next = encodeURIComponent(path);
+  return (
+    <div
+      role="status"
+      className="bg-primary-soft flex flex-col gap-3 rounded-2xl p-4 text-sm sm:p-5"
+    >
+      <p>
+        <span className="font-semibold">Tu texto quedó guardado.</span> Para publicarlo, ingresá:
+        cuando vuelvas, lo vas a encontrar acá tal cual.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href={`/ingresar?next=${next}`}
+          className="bg-primary text-primary-foreground inline-flex h-10 items-center gap-2 rounded-full px-4 font-semibold shadow-sm hover:brightness-110"
+        >
+          <LogIn className="size-4" aria-hidden /> Ya tengo cuenta de Anclaje
+        </Link>
+        {googleEnabled && (
+          <button
+            type="button"
+            onClick={() =>
+              signIn.social({
+                provider: "google",
+                callbackURL: path,
+                newUserCallbackURL: `/alta-profesional?next=${next}`,
+                errorCallbackURL: `/ingresar?error=google&next=${next}`,
+              })
+            }
+            className="bg-card hover:bg-muted inline-flex h-10 items-center gap-2 rounded-full border px-4 font-semibold"
+          >
+            Entrar con Google
+          </button>
+        )}
+      </div>
+      <p className="text-muted-foreground">
+        ¿Todavía no tenés cuenta?{" "}
+        <Link
+          href={`/registrarse?tipo=profesional&next=${next}`}
+          className="text-primary inline-flex items-center gap-1 font-medium underline"
+        >
+          <UserPlus className="size-3.5" aria-hidden />
+          Creá tu cuenta profesional gratis
+        </Link>
+        . Te pedimos la matrícula una sola vez y después podés publicar (no hace falta usar el resto
+        de la app).
+      </p>
+    </div>
+  );
+}
+
+export function NewThreadForm({
+  needsRules,
+  account = "pro",
+  googleEnabled = false,
+}: {
+  needsRules: boolean;
+  account?: ForumAccount;
+  googleEnabled?: boolean;
+}) {
   const uid = useId();
   const router = useRouter();
   const [kind, setKind] = useState<ForumKindValue>("QUESTION");
@@ -174,11 +283,24 @@ export function NewThreadForm({ needsRules }: { needsRules: boolean }) {
   const [files, setFiles] = useState<Upload[]>([]);
   const [rules, setRules] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [askSignIn, setAskSignIn] = useState(false);
   const [pending, start] = useTransition();
+  const clearDraft = useDraft(
+    "anclaje:foro:nueva",
+    { kind, category, visibility, title, body },
+    (d) => {
+      if (d.kind && FORUM_KINDS.includes(d.kind)) setKind(d.kind);
+      if (d.category) setCategory(d.category);
+      if (d.visibility === "PUBLIC" || d.visibility === "COLLEAGUES") setVisibility(d.visibility);
+      if (d.title) setTitle(d.title);
+      if (d.body) setBody(d.body);
+    },
+  );
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (account !== "pro") return setAskSignIn(true);
     start(async () => {
       const res = await createForumThread({
         kind,
@@ -190,6 +312,7 @@ export function NewThreadForm({ needsRules }: { needsRules: boolean }) {
         attachments: files.map((f) => f.id),
       });
       if (!res.ok) return setError(res.error);
+      clearDraft();
       router.push(`/comunidad/${res.data.slug}`);
     });
   }
@@ -254,7 +377,11 @@ export function NewThreadForm({ needsRules }: { needsRules: boolean }) {
           Podés pegar links (empiezan con https://) y usar **negrita** o listas con guiones. Nada
           que identifique a un paciente.
         </p>
-        <PdfAttachments files={files} onChange={setFiles} />
+        {account === "pro" ? (
+          <PdfAttachments files={files} onChange={setFiles} />
+        ) : (
+          <p className="text-muted-foreground text-xs">Los PDF se adjuntan después de ingresar.</p>
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -307,11 +434,12 @@ export function NewThreadForm({ needsRules }: { needsRules: boolean }) {
         </fieldset>
       </div>
 
-      {needsRules && <RulesCheck checked={rules} onChange={setRules} />}
+      {needsRules && account === "pro" && <RulesCheck checked={rules} onChange={setRules} />}
 
       {error && <FieldError>{error}</FieldError>}
+      {askSignIn && <SignInPrompt googleEnabled={googleEnabled} />}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending || (needsRules && !rules)}>
+        <Button type="submit" disabled={pending || (account === "pro" && needsRules && !rules)}>
           <Send aria-hidden /> {pending ? "Publicando…" : "Publicar"}
         </Button>
         <Link href="/comunidad" className="text-muted-foreground text-sm hover:underline">
@@ -322,18 +450,33 @@ export function NewThreadForm({ needsRules }: { needsRules: boolean }) {
   );
 }
 
-export function ReplyForm({ threadId, needsRules }: { threadId: string; needsRules: boolean }) {
+export function ReplyForm({
+  threadId,
+  needsRules,
+  account = "pro",
+  googleEnabled = false,
+}: {
+  threadId: string;
+  needsRules: boolean;
+  account?: ForumAccount;
+  googleEnabled?: boolean;
+}) {
   const uid = useId();
   const router = useRouter();
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<Upload[]>([]);
   const [rules, setRules] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [askSignIn, setAskSignIn] = useState(false);
   const [pending, start] = useTransition();
+  const clearDraft = useDraft(`anclaje:foro:respuesta:${threadId}`, { body }, (d) => {
+    if (d.body) setBody(d.body);
+  });
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (account !== "pro") return setAskSignIn(true);
     start(async () => {
       const res = await createForumReply({
         threadId,
@@ -342,6 +485,7 @@ export function ReplyForm({ threadId, needsRules }: { threadId: string; needsRul
         attachments: files.map((f) => f.id),
       });
       if (!res.ok) return setError(res.error);
+      clearDraft();
       setBody("");
       setFiles([]);
       router.refresh();
@@ -359,11 +503,15 @@ export function ReplyForm({ threadId, needsRules }: { threadId: string; needsRul
         maxLength={5_000}
         placeholder="Compartí tu experiencia, un material o una idea."
       />
-      <PdfAttachments files={files} onChange={setFiles} />
-      {needsRules && <RulesCheck checked={rules} onChange={setRules} />}
+      {account === "pro" && <PdfAttachments files={files} onChange={setFiles} />}
+      {needsRules && account === "pro" && <RulesCheck checked={rules} onChange={setRules} />}
       {error && <FieldError>{error}</FieldError>}
+      {askSignIn && <SignInPrompt googleEnabled={googleEnabled} />}
       <div>
-        <Button type="submit" disabled={pending || !body.trim() || (needsRules && !rules)}>
+        <Button
+          type="submit"
+          disabled={pending || !body.trim() || (account === "pro" && needsRules && !rules)}
+        >
           <Send aria-hidden /> {pending ? "Enviando…" : "Responder"}
         </Button>
       </div>

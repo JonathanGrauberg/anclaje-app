@@ -14,9 +14,12 @@ const selectClass = "border-input bg-card h-11 rounded-xl border px-3 text-sm";
 export function ProfessionalSignupForm({
   defaultName,
   email,
+  next,
 }: {
   defaultName: string;
   email: string;
+  /** A dónde volver después (p. ej. la Comunidad, si vino a publicar). */
+  next?: string | null;
 }) {
   const router = useRouter();
   const [displayName, setDisplayName] = useState(defaultName);
@@ -42,7 +45,7 @@ export function ProfessionalSignupForm({
                 declaration: declaration as true,
               });
               if (!res.ok) return setError(res.error);
-              router.replace("/pro");
+              router.replace(next ?? "/pro");
               router.refresh();
             });
           }}

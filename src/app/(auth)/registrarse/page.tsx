@@ -54,7 +54,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/registrar
           </Link>
         </div>
       </nav>
-      {pro ? <ProSignUpForm /> : <SignUpForm next={next} />}
+      {pro ? <ProSignUpForm next={next} /> : <SignUpForm next={next} />}
     </div>
   );
 }

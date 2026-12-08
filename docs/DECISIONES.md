@@ -691,3 +691,15 @@ salvo que se indique lo contrario.
 - Cada imprimible tiene su página indexable (`/recursos/<slug>`) con "para qué sirve" y "cómo
   usarlo", para que llegue gente desde Google. No se piden datos para descargar.
 - No se incluyen tests validados (PHQ-9, GAD-7…): tienen redacción oficial.
+
+## Comunidad: escribir sin cuenta (2026-12-08)
+
+- Cualquiera puede abrir "Publicar" o el cuadro de respuesta y escribir sin sesión. Al tocar
+  Publicar se muestra un aviso (no un redirect): "Ya tengo cuenta de Anclaje" (va a `/ingresar`),
+  "Entrar con Google" (solo si están las env de Google) o "Creá tu cuenta profesional gratis".
+- Todos vuelven a la página donde estaban (`next`, validado con `safeNext`), incluido el alta con
+  Google (`/alta-profesional?next=`) y el registro profesional.
+- El borrador se guarda en `localStorage` del navegador (`anclaje:foro:nueva`,
+  `anclaje:foro:respuesta:<id>`) y se borra al publicar. Es texto que la persona eligió publicar en
+  un foro, no dato clínico, y nunca sale del dispositivo hasta que publica.
+- Los adjuntos PDF se suben recién con sesión (la subida exige autora profesional).

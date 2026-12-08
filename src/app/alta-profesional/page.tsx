@@ -3,19 +3,23 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { prisma } from "@/lib/db";
 import { homeForRole, requireUser } from "@/lib/session";
+import { safeNext } from "@/lib/utils";
 import { ProfessionalSignupForm } from "./signup-form";
 
 export const metadata: Metadata = { title: "Completá tu alta" };
 
 /** Primera vez con Google: la profesional carga su matrícula antes de entrar al panel. */
-export default async function ProfessionalSignupPage() {
+export default async function ProfessionalSignupPage({
+  searchParams,
+}: PageProps<"/alta-profesional">) {
+  const next = safeNext((await searchParams).next);
   const user = await requireUser();
   if (user.role !== "PROFESSIONAL") redirect(homeForRole(user.role));
   const profile = await prisma.professionalProfile.findUnique({
     where: { userId: user.id },
     select: { id: true },
   });
-  if (profile) redirect("/pro");
+  if (profile) redirect(next ?? "/pro");
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-5 py-10">
@@ -28,7 +32,7 @@ export default async function ProfessionalSignupPage() {
             y, mientras tanto, ya podés empezar a usar la app.
           </p>
         </div>
-        <ProfessionalSignupForm defaultName={user.name} email={user.email} />
+        <ProfessionalSignupForm defaultName={user.name} email={user.email} next={next} />
       </div>
     </main>
   );

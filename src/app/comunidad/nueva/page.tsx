@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { googleEnabled } from "@/lib/auth";
 import { forumCanPost, getForumViewer } from "@/lib/forum";
 import { NewThreadForm } from "../forum-client";
 
@@ -8,7 +8,6 @@ export const metadata: Metadata = { title: "Publicar en la Comunidad", robots: {
 
 export default async function NewThreadPage() {
   const v = await getForumViewer();
-  if (v.kind === "anon") redirect("/ingresar?next=/comunidad/nueva");
   const canPost = forumCanPost(v);
 
   return (
@@ -19,9 +18,13 @@ export default async function NewThreadPage() {
           Se publica al instante. Podés borrarla cuando quieras.
         </p>
       </div>
-      {canPost ? (
+      {canPost || v.kind === "anon" ? (
         <div className="bg-card rounded-3xl border p-6 sm:p-8">
-          <NewThreadForm needsRules={v.kind !== "patient" && !v.rulesAt} />
+          <NewThreadForm
+            needsRules={v.kind !== "patient" && v.kind !== "anon" && !v.rulesAt}
+            account={canPost ? "pro" : "anon"}
+            googleEnabled={googleEnabled}
+          />
         </div>
       ) : (
         <p className="bg-card rounded-3xl border p-6">

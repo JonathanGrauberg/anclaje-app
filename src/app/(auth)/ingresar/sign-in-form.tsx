@@ -120,8 +120,10 @@ export function SignInForm({
               onClick={() =>
                 signIn.social({
                   provider: "google",
-                  callbackURL: "/pro",
-                  newUserCallbackURL: "/alta-profesional",
+                  callbackURL: next ?? "/pro",
+                  newUserCallbackURL: next
+                    ? `/alta-profesional?next=${encodeURIComponent(next)}`
+                    : "/alta-profesional",
                   errorCallbackURL: "/ingresar?error=google",
                 })
               }

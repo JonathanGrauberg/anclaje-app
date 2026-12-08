@@ -48,7 +48,7 @@ export default async function CommunityLayout({ children }: LayoutProps<"/comuni
             )}
             {canPost || v.kind === "anon" ? (
               <Link
-                href={canPost ? "/comunidad/nueva" : "/ingresar?next=/comunidad/nueva"}
+                href="/comunidad/nueva"
                 className="bg-primary text-primary-foreground inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold shadow-sm hover:brightness-110"
               >
                 <PenLine className="size-4" aria-hidden />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { MarkdownView } from "@/components/markdown-view";
+import { googleEnabled } from "@/lib/auth";
 import { Badge } from "@/components/ui/misc";
 import { formatDateTime } from "@/lib/dates";
 import { prisma } from "@/lib/db";
@@ -281,25 +282,14 @@ export default async function ThreadPage({ params }: PageProps<"/comunidad/[slug
 
       <section className="bg-card rounded-3xl border p-6">
         {canReply ? (
-          <ReplyForm threadId={t.id} needsRules={needsRules} />
-        ) : v.kind === "anon" ? (
-          <p className="text-sm">
-            Para responder,{" "}
-            <Link
-              href={`/ingresar?next=${encodeURIComponent(`/comunidad/${t.slug}`)}`}
-              className="text-primary font-medium underline"
-            >
-              ingresá
-            </Link>{" "}
-            o{" "}
-            <Link
-              href="/registrarse?tipo=profesional"
-              className="text-primary font-medium underline"
-            >
-              creá tu cuenta profesional gratis
-            </Link>
-            .
-          </p>
+          <ReplyForm threadId={t.id} needsRules={needsRules} googleEnabled={googleEnabled} />
+        ) : v.kind === "anon" && t.status === "PUBLISHED" ? (
+          <ReplyForm
+            threadId={t.id}
+            needsRules={false}
+            account="anon"
+            googleEnabled={googleEnabled}
+          />
         ) : v.kind === "patient" ? (
           <p className="text-muted-foreground text-sm">
             Responder es para profesionales. Si querés hablar de algo tuyo, tu psicóloga o tu
