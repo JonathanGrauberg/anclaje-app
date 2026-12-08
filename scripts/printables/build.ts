@@ -199,14 +199,14 @@ function pensamientos(p: Printable, distortions: Distortion[]) {
   return p1 + p2;
 }
 
-function silhouette() {
+function silhouette(maxH = "178mm") {
   // Silueta original hecha con formas simples: primero el contorno grueso y encima el relleno
   // blanco, así quedan solas las líneas de afuera.
   const shapes = `
     <ellipse cx="100" cy="42" rx="25" ry="29"/>
     <rect x="88" y="62" width="24" height="20" rx="6"/>
     <path d="M100 76 L124 76 Q144 78 148 96 L168 192 C176 206 170 222 160 220 C150 218 150 206 154 196 L140 124 L135 196 Q137 208 133 214 L134 338 Q136 352 122 352 L110 352 Q104 350 104 340 L104 232 Q100 226 96 232 L96 340 Q96 350 90 352 L78 352 Q64 352 66 338 L67 214 Q63 208 65 196 L60 124 L46 196 C50 206 50 218 40 220 C30 222 24 206 32 192 L52 96 Q56 78 76 76 Z"/>`;
-  return `<svg viewBox="0 0 200 362" style="height:100%;max-height:178mm">
+  return `<svg viewBox="0 0 200 362" style="height:100%;max-height:${maxH}">
     <g fill="${C.ink}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round">${shapes}</g>
     <g fill="#fff" stroke="none">${shapes}</g>
   </svg>`;
@@ -221,7 +221,7 @@ function mapa(p: Printable) {
       </div>`,
     )
     .join("");
-  return page(
+  const p1 = page(
     p,
     `${header(p, "Las emociones también se sienten en el cuerpo. Elegí un color para cada una y pintá en la silueta dónde la sentís y con qué fuerza.")}
      <div class="row" style="flex:1;min-height:0;gap:8mm">
@@ -239,6 +239,123 @@ function mapa(p: Printable) {
        </div>
      </div>`,
     blob("162mm", "-26mm", "70mm", C.redSoft),
+  );
+  return p1 + mapaHoy(p) + mapaAntesDespues(p) + mapaGuia(p);
+}
+
+const pageTitle = (eyebrow: string, title: string, lead: string) =>
+  `<div class="col" style="gap:2mm"><div class="eyebrow">${eyebrow}</div><h1 style="font-size:22pt">${title}<span class="dot">.</span></h1><p class="lead">${lead}</p></div>`;
+
+const scale010 = (label: string) =>
+  `<div class="row" style="align-items:center;gap:2.2mm"><b style="font-size:9.5pt;margin-right:2mm">${label}</b>${Array.from(
+    { length: 11 },
+    (_, i) =>
+      `<span style="width:6.6mm;height:6.6mm;border-radius:99px;border:1.3px solid ${C.line};display:flex;align-items:center;justify-content:center;font-size:8pt;color:${C.muted}">${i}</span>`,
+  ).join("")}</div>`;
+
+const field = (label: string, flex = 1) =>
+  `<div class="row" style="flex:${flex};align-items:flex-end;gap:2mm"><b style="font-size:9.5pt">${label}</b><div class="write" style="flex:1"></div></div>`;
+
+function mapaHoy(p: Printable) {
+  const key = (bg: string, t: string, d: string) =>
+    `<div class="row" style="align-items:center;gap:3mm"><span style="flex:none;width:9mm;height:9mm;border-radius:99px;background:${bg};border:1.3px solid ${C.line}"></span><div><b style="font-size:9.5pt">${t}</b><div class="small">${d}</div></div></div>`;
+  const words = [
+    "calor",
+    "frío",
+    "nudo",
+    "presión",
+    "cosquilleo",
+    "temblor",
+    "pesadez",
+    "vacío",
+    "mandíbula apretada",
+    "corazón rápido",
+    "respiración corta",
+    "ganas de moverme",
+    "cansancio",
+    "panza revuelta",
+  ]
+    .map(
+      (w) =>
+        `<span style="background:#fff;border-radius:99px;padding:1mm 2.6mm;font-size:8.5pt">${w}</span>`,
+    )
+    .join("");
+  return page(
+    p,
+    `${pageTitle("Página 2 · Para un momento puntual", "Mi mapa de hoy", "Para completar después de una situación que te movió. No hace falta ser exacto: alcanza con marcar lo que notaste.")}
+     <div class="row" style="gap:6mm">${field("Emoción", 1.4)}${field("Fecha")}</div>
+     <div class="row">${field("¿Qué pasó?")}</div>
+     <div class="row" style="flex:1;min-height:0;gap:7mm">
+       <div style="flex:1;display:flex;justify-content:center;align-items:center;background:${C.sand};border-radius:18px;padding:5mm 0">${silhouette("150mm")}</div>
+       <div class="col" style="flex:1.05;gap:3.5mm">
+         <div class="card col" style="gap:2.5mm"><h2 style="font-size:11pt">Cómo marcarlo</h2>
+           ${key(C.red, "Color cálido", "se encendió: calor, tensión, aceleración")}
+           ${key("#8fb4d9", "Color frío", "se apagó: frío, flojedad, vacío")}
+           ${key("#fff", "Sin pintar", "estuvo como siempre")}
+         </div>
+         <div class="card" style="background:${C.sunSoft};border:none"><h2 style="font-size:11pt">Palabras que pueden ayudar</h2><div style="display:flex;flex-wrap:wrap;gap:1.5mm;margin-top:2mm">${words}</div></div>
+         <div class="card" style="flex:1;display:flex;flex-direction:column"><h2 style="font-size:11pt">¿Qué hice con eso? ¿Me sirvió?</h2><div class="lines" style="margin-top:2mm"></div></div>
+       </div>
+     </div>
+     ${scale010("¿Qué tan fuerte fue?")}`,
+    blob("166mm", "-24mm", "64mm", C.sunSoft),
+  );
+}
+
+function mapaAntesDespues(p: Printable) {
+  const side = (t: string, bg: string) =>
+    `<div class="col" style="flex:1;gap:2.5mm;align-items:center"><b style="font-size:12pt">${t}</b><div style="width:100%;flex:1;min-height:0;display:flex;justify-content:center;align-items:center;background:${bg};border-radius:18px;padding:5mm 0">${silhouette("118mm")}</div></div>`;
+  return page(
+    p,
+    `${pageTitle("Página 3 · Para practicar", "Antes y después", "Marcá cómo estaba el cuerpo antes de usar una estrategia de calma y cómo quedó después. Sirve para descubrir qué te funciona a vos.")}
+     <div class="row" style="gap:6mm">${field("Emoción", 1.4)}${field("Fecha")}</div>
+     <div class="row" style="flex:1;min-height:0;gap:6mm">${side("Antes", C.redSoft)}${side("Después", C.sageSoft)}</div>
+     <div class="row" style="gap:6mm">${field("Estrategia que usé", 1.4)}${field("¿Cuánto tiempo?")}</div>
+     <div class="col" style="gap:2.5mm">${scale010("Intensidad antes")}${scale010("Intensidad después")}</div>
+     <div class="card" style="background:${C.primarySoft};border:none"><p class="small" style="color:${C.ink}"><b>Ideas para probar:</b> respirar lento contando hasta cuatro, apretar y soltar los puños, tomar agua fría, caminar un rato, nombrar cinco cosas que ves, abrazar a alguien o a una almohada, escuchar una canción.</p></div>`,
+    blob("166mm", "-24mm", "64mm", C.sageSoft),
+  );
+}
+
+function mapaGuia(p: Printable) {
+  const q = (items: string[]) =>
+    `<ul style="padding-left:4.5mm;font-size:9.5pt;line-height:1.5;display:flex;flex-direction:column;gap:1.2mm">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+  return page(
+    p,
+    `${pageTitle("Página 4 · Para quien acompaña", "Por qué mirar el cuerpo", "Muchas veces el cuerpo avisa antes de que podamos ponerle nombre a lo que sentimos. Aprender a leer esas señales da tiempo para elegir qué hacer.")}
+     <div class="card col" style="gap:2mm">
+       <h2>Lo que dice la investigación</h2>
+       <p style="font-size:9.5pt;line-height:1.5">En un estudio con cientos de personas de Finlandia, Suecia y Taiwán, se les pidió que pintaran en una silueta dónde sentían más o menos actividad al pensar en distintas emociones. Los mapas de cada emoción resultaron bastante diferentes entre sí y parecidos entre culturas. Por ejemplo, el enojo y el miedo se concentraban en el pecho y la parte de arriba; la alegría y el amor se sentían en casi todo el cuerpo; la tristeza aparecía con menos actividad en brazos y piernas.</p>
+       <p class="small">Nummenmaa, L., Glerean, E., Hari, R. y Hietanen, J. K. (2014). Bodily maps of emotions. <i>PNAS</i>, 111(2), 646-651. Son promedios: el mapa de cada persona es propio y ninguno está mal.</p>
+     </div>
+     <div class="row">
+       <div class="card col" style="flex:1;gap:2mm;background:${C.sunSoft};border:none"><h2>Con chicas y chicos</h2>${q(
+         [
+           "¿De qué color es el enojo para vos? ¿Y dónde vive?",
+           "Si el miedo fuera un animal, ¿en qué parte del cuerpo se escondería?",
+           "Jueguen a mostrar una emoción solo con el cuerpo y adivinar cuál es.",
+           "Usen stickers, plastilina o papel picado si pintar les cuesta.",
+         ],
+       )}</div>
+       <div class="card col" style="flex:1;gap:2mm;background:${C.primarySoft};border:none"><h2>Con adolescentes y adultos</h2>${q(
+         [
+           "¿Cuál es la primera señal que aparece? ¿Y cuál la más fuerte?",
+           "¿Hay emociones que se sienten parecido en el cuerpo?",
+           "¿Qué zona se relaja primero cuando algo te calma?",
+           "Comparen mapas de distintos días para ver patrones.",
+         ],
+       )}</div>
+     </div>
+     <div class="card col" style="gap:2mm"><h2>Para tener en cuenta</h2>${q([
+       "No hay respuestas correctas: es un registro, no una evaluación.",
+       "Si alguien no encuentra nada en el cuerpo, también es información. Se puede volver a probar otro día.",
+       "Dolores intensos, persistentes o nuevos conviene consultarlos con un médico o una médica.",
+       "Las hojas 2 y 3 se pueden imprimir varias veces y armar una carpeta.",
+     ])}</div>
+     <div class="card col" style="flex:1;gap:2.5mm;background:${C.redSoft};border:none"><h2>Mis primeras señales</h2><p class="small" style="color:${C.ink}">Después de completar algunos mapas, anotá lo que se repite. Es tu sistema de alarma personal.</p>
+       ${["Cuando me enojo, lo primero que noto es", "Cuando tengo miedo o ansiedad, noto", "Cuando estoy triste, noto", "Cuando estoy tranquilo o tranquila, noto"].map((t) => `<div class="row">${field(t)}</div>`).join("")}
+     </div>`,
+    blob("166mm", "-24mm", "64mm", C.primarySoft),
   );
 }
 

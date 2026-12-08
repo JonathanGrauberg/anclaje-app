@@ -111,13 +111,13 @@ export const PRINTABLES: Printable[] = [
     slug: "mapa-corporal-de-emociones",
     title: "Mapa corporal de emociones",
     description:
-      "Silueta para pintar dónde se siente cada emoción en el cuerpo, con referencias de colores para completar. Para chicos, adolescentes y adultos. PDF gratis.",
+      "Siluetas para pintar dónde se siente cada emoción en el cuerpo: mapa de colores, mapa de hoy, antes y después, y guía para conversar. Para chicos, adolescentes y adultos. PDF gratis.",
     topic: "Emociones",
     audience: "Todas las edades",
-    pages: 1,
+    pages: 4,
     about: [
       "Las emociones se sienten en el cuerpo antes de que se puedan nombrar: un nudo en la panza, calor en la cara, peso en los hombros. El mapa corporal ayuda a reconocer esas señales.",
-      "Se elige un color para cada emoción y se pinta en la silueta dónde aparece. Funciona muy bien con chicas y chicos, pero también con adultos.",
+      "Trae cuatro hojas: el mapa con colores para varias emociones, «Mi mapa de hoy» para una situación puntual, «Antes y después» para ver qué estrategia de calma funciona, y una guía con lo que dice la investigación y preguntas para conversar.",
     ],
     howTo: [
       "Elegí hasta cinco emociones y asignale un color a cada una en las referencias.",
