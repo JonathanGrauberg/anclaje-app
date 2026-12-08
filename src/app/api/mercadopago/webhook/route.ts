@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAuthorizedPayment, mpEnabled, syncPreapproval } from "@/lib/mercadopago";
+import { getAuthorizedPayment, MpApiError, mpEnabled, syncPreapproval } from "@/lib/mercadopago";
 import { verifyMpSignature } from "@/lib/mp-signature";
 
 // Notificaciones de Mercado Pago sobre suscripciones. El aviso solo dispara la consulta: el estado
@@ -37,6 +37,12 @@ export async function POST(request: NextRequest) {
       if (pay.preapproval_id) await syncPreapproval(pay.preapproval_id);
     }
   } catch (e) {
+    // Si MP dice que eso no existe (la prueba del panel manda un id inventado, o se borró),
+    // reintentar no sirve: respondemos 200 para que no insista.
+    if (e instanceof MpApiError && e.status === 404) {
+      console.warn("[mercadopago] aviso de algo que no existe en MP", type);
+      return new NextResponse(null, { status: 200 });
+    }
     // 500 para que MP reintente. Sin datos personales en el log.
     console.error("[mercadopago] no se pudo procesar el aviso", type, (e as Error).message);
     return new NextResponse(null, { status: 500 });

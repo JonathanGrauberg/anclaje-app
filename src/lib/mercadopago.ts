@@ -15,6 +15,17 @@ const API = "https://api.mercadopago.com";
 
 export const mpEnabled = () => Boolean(process.env.MP_ACCESS_TOKEN);
 
+/** Error de la API de MP con su código HTTP (404: el recurso no existe). */
+export class MpApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "MpApiError";
+  }
+}
+
 async function mp<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(API + path, {
     ...init,
@@ -29,7 +40,7 @@ async function mp<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     // Sin datos personales en el log: solo el código y el mensaje de MP.
     const msg = (body as { message?: string }).message ?? res.statusText;
-    throw new Error(`Mercado Pago ${res.status}: ${msg}`);
+    throw new MpApiError(res.status, `Mercado Pago ${res.status}: ${msg}`);
   }
   return body as T;
 }
