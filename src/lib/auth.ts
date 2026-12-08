@@ -97,16 +97,22 @@ export const auth = betterAuth({
     enabled: true,
     window: 60,
     max: 100,
+    // Se cuenta por IP (no por email). En desarrollo todo viene de 127.0.0.1, así que el límite
+    // es mucho más alto para poder probar con varias cuentas.
     customRules: {
-      "/sign-in/email": { window: 60, max: 5 },
-      "/sign-up/email": { window: 60, max: 3 },
-      "/sign-in/magic-link": { window: 60, max: 3 },
-      "/request-password-reset": { window: 60, max: 3 },
-      "/reset-password": { window: 60, max: 5 },
+      "/sign-in/email": { window: 60, max: isProd ? 5 : 50 },
+      "/sign-up/email": { window: 60, max: isProd ? 3 : 30 },
+      "/sign-in/magic-link": { window: 60, max: isProd ? 3 : 30 },
+      "/request-password-reset": { window: 60, max: isProd ? 3 : 30 },
+      "/reset-password": { window: 60, max: isProd ? 5 : 50 },
     },
   },
 
   advanced: {
+    // IP real de quien entra: Vercel la pone en x-vercel-forwarded-for (no se puede falsificar).
+    // Sin esto, si x-forwarded-for trae más de una IP, Better Auth no la reconoce y todas las
+    // personas comparten el mismo contador de intentos.
+    ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for", "x-real-ip", "x-forwarded-for"] },
     useSecureCookies: isProd,
     defaultCookieAttributes: { httpOnly: true, sameSite: "lax", secure: isProd },
   },

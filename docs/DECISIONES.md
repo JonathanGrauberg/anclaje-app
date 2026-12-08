@@ -716,3 +716,12 @@ salvo que se indique lo contrario.
   en pantalla (no guardamos miniaturas). Por eso los PDF del foro se sirven con
   `Cache-Control: private, max-age=600` en vez de `no-store`: si se baja una publicación, el PDF
   puede seguir en el caché de quien ya lo vio hasta 10 minutos.
+
+## Límite de intentos de ingreso (2026-12-08)
+
+- El límite de Better Auth se cuenta por IP y por ruta, no por email: probar con dos cuentas desde
+  la misma conexión suma al mismo contador.
+- En producción tomamos la IP de `x-vercel-forwarded-for` (la pone Vercel). Si no, cuando
+  `x-forwarded-for` trae más de una IP, Better Auth no la reconoce y todas las personas compartirían
+  un único contador (5 ingresos por minuto para todo el sitio).
+- En desarrollo los límites son 10 veces más altos (todo viene de 127.0.0.1).
