@@ -795,3 +795,24 @@ Título, descripción y H1 apuntan a búsquedas como «psicólogos online en Arg
 psicólogos». Se suman seis preguntas frecuentes visibles con su FAQPage en JSON-LD. Todavía no se
 arman páginas por provincia: con pocos perfiles serían páginas casi vacías, que Google penaliza.
 Conviene sumarlas cuando haya varias profesionales por provincia.
+
+## Privacidad y términos (borrador)
+
+/privacidad y /terminos son un **borrador** escrito a partir de lo que la app hace de verdad
+(cifrado, quién ve qué, proveedores, descarga y borrado de cuenta). Se publican para tener respaldo
+y para la pantalla de consentimiento de Google, pero falta la revisión de un abogado. Pendientes para
+esa revisión:
+
+- Razón social / titular y CUIT del responsable (hoy dice «webistudio, Paraná, Entre Ríos»).
+- Inscripción de la base de datos en el Registro de la AAIP (Ley 25.326, art. 21).
+- Transferencia internacional (Vercel en EE. UU., Neon y Resend en Brasil): si alcanza con el
+  consentimiento del texto o hacen falta cláusulas modelo.
+- Rol de Anclaje como encargado del tratamiento de la historia clínica que carga la profesional
+  (Ley 26.529) y si conviene un contrato aparte con las profesionales.
+- Menores de edad: el consentimiento según la edad.
+- Compromisos de los términos: aviso de 30 días ante cambios de precio, botón de arrepentimiento de
+  10 días (Ley 24.240), cuenta limitada sin borrar datos al dejar de pagar.
+
+Al registrarse se muestra «Al crear tu cuenta aceptás los términos y la política de privacidad»
+(sin casilla aparte). Si el abogado pide consentimiento expreso para datos sensibles, se cambia
+por una casilla obligatoria.

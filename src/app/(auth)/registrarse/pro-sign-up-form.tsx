@@ -153,6 +153,17 @@ export function ProSignUpForm({ next }: { next?: string | null }) {
           <Button type="submit" size="lg" disabled={pending}>
             {pending ? "Creando tu cuenta…" : "Crear mi cuenta"}
           </Button>
+          <p className="text-muted-foreground text-center text-xs leading-relaxed">
+            Al crear tu cuenta aceptás los{" "}
+            <Link href="/terminos" className="text-primary underline underline-offset-2">
+              términos
+            </Link>{" "}
+            y la{" "}
+            <Link href="/privacidad" className="text-primary underline underline-offset-2">
+              política de privacidad
+            </Link>
+            .
+          </p>
         </form>
         <p className="text-muted-foreground text-center text-sm">
           ¿Ya tenés cuenta?{" "}

@@ -942,6 +942,14 @@ export default async function Home() {
             <Link href={panel ?? "/ingresar"} className="font-medium text-white hover:underline">
               {panel ? "Ir a mi panel" : "Ingresar"}
             </Link>
+            <span className="mt-2 flex gap-3 text-xs">
+              <Link href="/privacidad" className="hover:underline">
+                Privacidad
+              </Link>
+              <Link href="/terminos" className="hover:underline">
+                Términos
+              </Link>
+            </span>
           </nav>
         </div>
       </footer>

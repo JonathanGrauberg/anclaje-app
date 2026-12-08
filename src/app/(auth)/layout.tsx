@@ -17,6 +17,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             Accesibilidad: letra más grande, más contraste y más
           </a>
         </p>
+        <p className="text-muted-foreground mt-2 text-center text-xs">
+          <a href="/terminos" className="underline underline-offset-2">
+            Términos
+          </a>
+          {" · "}
+          <a href="/privacidad" className="underline underline-offset-2">
+            Privacidad
+          </a>
+        </p>
       </div>
     </main>
   );

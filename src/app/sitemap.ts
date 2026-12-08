@@ -18,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/comunidad`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/recursos`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/profesionales`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/privacidad`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/terminos`, changeFrequency: "yearly", priority: 0.2 },
     ...PRINTABLES.map((p) => ({
       url: `${SITE_URL}/recursos/${p.slug}`,
       changeFrequency: "monthly" as const,
