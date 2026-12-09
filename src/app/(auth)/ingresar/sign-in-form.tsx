@@ -131,7 +131,7 @@ export function SignInForm({
               <GoogleIcon /> Entrar con Google
             </Button>
             <p className="text-muted-foreground text-center text-xs">
-              Solo para psicólogas y psicólogos. La primera vez te pedimos tu matrícula.
+              Si ya tenés cuenta con ese mismo mail, entrás a tu cuenta de siempre.
             </p>
           </div>
         )}

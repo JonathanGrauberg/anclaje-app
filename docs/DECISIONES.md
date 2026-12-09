@@ -816,3 +816,19 @@ esa revisión:
 Al registrarse se muestra «Al crear tu cuenta aceptás los términos y la política de privacidad»
 (sin casilla aparte). Si el abogado pide consentimiento expreso para datos sensibles, se cambia
 por una casilla obligatoria.
+
+## Ingreso con Google para pacientes y profesionales
+
+Google ya no es solo para profesionales. Quien tiene cuenta con email y contraseña y entra con
+Google usando el mismo mail queda vinculado a su cuenta de siempre (paciente o profesional; la
+contraseña sigue andando). Quien entra con Google por primera vez se crea como profesional sin
+matrícula y llega a /alta-profesional, donde elige «Soy paciente» (pasa a PATIENT con su perfil de
+paciente; solo se puede mientras no haya cargado matrícula, así que no hay datos clínicos en juego)
+o «Soy psicóloga o psicólogo» (carga la matrícula como antes).
+
+Si la matrícula ya está en otra cuenta, el error muestra una pista enmascarada del mail de esa
+cuenta (j*******z@gmail.com): solo la ve alguien que ya entró con Google, y las matrículas son
+públicas; ayuda a que la profesional encuentre su cuenta original. «Me equivoqué de cuenta» borra la
+cuenta recién creada si está vacía (sin matrícula, sin perfil de paciente y sin contraseña), para no
+dejar cuentas fantasma. La política de privacidad aclara que con Google, Google sabe que la persona
+usa Anclaje (nunca lo que registra).

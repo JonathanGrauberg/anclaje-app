@@ -10,9 +10,11 @@ import { storage } from "@/lib/storage";
 
 const isProd = process.env.NODE_ENV === "production";
 
-/** Ingreso con Google: solo si están las credenciales. Es solo para profesionales. */
+/**
+ * Ingreso con Google: solo si están las credenciales. Sirve para pacientes y profesionales: quien
+ * ya tiene cuenta con ese mail entra a la misma cuenta; quien es nuevo elige en /alta-profesional.
+ */
 export const googleEnabled = !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-const GOOGLE_ONLY_PROS = "El ingreso con Google es solo para profesionales.";
 
 export const auth = betterAuth({
   appName: "Anclaje",
@@ -52,14 +54,16 @@ export const auth = betterAuth({
     : undefined,
 
   account: {
-    // Una profesional con cuenta de email puede entrar después con Google (mismo email).
+    // Quien tiene cuenta de email (paciente o profesional) puede entrar después con Google, con el
+    // mismo email: se vincula a su cuenta, no se crea otra.
     accountLinking: { enabled: true, trustedProviders: ["google"] },
   },
 
   user: {
     additionalFields: {
       // El rol nunca lo elige el usuario: el registro público siempre crea pacientes. Quien se
-      // registra con Google queda como profesional (ver databaseHooks) y completa su matrícula.
+      // registra con Google queda como profesional sin matrícula (ver databaseHooks) hasta que elige
+      // en /alta-profesional: si es paciente pasa a PATIENT, si es profesional carga la matrícula.
       role: { type: "string", required: false, defaultValue: "PATIENT", input: false },
       lastActiveAt: { type: "date", required: false, input: false },
     },
@@ -130,20 +134,6 @@ export const auth = betterAuth({
           await prisma.patientProfile.create({
             data: { userId: user.id, displayName: user.name, sharingDefaults: { create: {} } },
           });
-        },
-      },
-    },
-    account: {
-      create: {
-        // Un paciente no puede sumar Google a su cuenta: el ingreso con Google es de profesionales.
-        before: async (account) => {
-          if (account.providerId !== "google") return;
-          const user = await prisma.user.findUnique({
-            where: { id: account.userId },
-            select: { role: true },
-          });
-          if (user?.role === "PATIENT")
-            throw new APIError("FORBIDDEN", { message: GOOGLE_ONLY_PROS });
         },
       },
     },

@@ -9,6 +9,7 @@ import { appUrl, contactEmail, sendEmailQuietly } from "@/lib/email";
 import { welcomeProfessionalEmail } from "@/lib/emails";
 import { allow } from "@/lib/rate-limit";
 import { getSession } from "@/lib/session";
+import { maskEmail, safeNext } from "@/lib/utils";
 import {
   professionalSignupSchema,
   proSignUpSchema,
@@ -33,10 +34,15 @@ export async function completeProfessionalSignup(input: ProfessionalSignupInput)
 
     const existing = await prisma.professionalProfile.findFirst({
       where: { OR: [{ userId: session.user.id }, { licenseJurisdiction, licenseNumber }] },
-      select: { userId: true },
+      select: { userId: true, user: { select: { email: true } } },
     });
     if (existing?.userId === session.user.id) return ok(undefined);
-    if (existing) return fail(TAKEN);
+    // Lo más común: ya tenía cuenta con otro mail y entró con un Gmail distinto. Le damos una pista
+    // del mail de esa cuenta (enmascarado) para que salga y entre con ella.
+    if (existing)
+      return fail(
+        `Esa matrícula ya está en otra cuenta de Anclaje: ${maskEmail(existing.user.email)}. Salí y entrá con esa cuenta (con su contraseña, o con Google si es un Gmail).`,
+      );
 
     try {
       const profile = await prisma.professionalProfile.create({
@@ -145,5 +151,61 @@ export async function signUpProfessional(input: ProSignUpInput) {
       );
     }
     return ok({ email });
+  });
+}
+
+/**
+ * Quien entra con Google por primera vez queda como profesional "a medio dar de alta" (sin
+ * matrícula). Si en realidad es paciente, lo pasamos a paciente. Solo se puede mientras no haya
+ * cargado matrícula: una cuenta sin perfil profesional no tiene ningún dato clínico.
+ */
+export async function becomePatientAfterGoogle(next?: string | null) {
+  return safe(async () => {
+    const session = await getSession();
+    if (!session || session.user.role !== "PROFESSIONAL") return fail("No autorizado");
+    const userId = session.user.id;
+    const pro = await prisma.professionalProfile.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (pro) return fail("Tu cuenta ya es profesional.");
+    await prisma.$transaction([
+      prisma.user.update({ where: { id: userId }, data: { role: "PATIENT" } }),
+      prisma.patientProfile.upsert({
+        where: { userId },
+        update: {},
+        create: { userId, displayName: session.user.name, sharingDefaults: { create: {} } },
+      }),
+    ]);
+    await audit({ actorId: userId, action: "update", entityType: "User", entityId: userId });
+    // Si venía de un link de paciente (p. ej. /vincular) vuelve ahí; nada del lado profesional.
+    const back = safeNext(next ?? undefined);
+    return ok(back && !/^\/(pro|plan|admin|alta-profesional)(\/|$|\?)/.test(back) ? back : "/app");
+  });
+}
+
+/**
+ * "Me equivoqué de cuenta de Google": borra la cuenta recién creada si está vacía (sin matrícula,
+ * sin perfil de paciente y sin contraseña propia), así no queda una cuenta fantasma con ese mail.
+ */
+export async function discardEmptyGoogleAccount() {
+  return safe(async () => {
+    const session = await getSession();
+    if (!session || session.user.role !== "PROFESSIONAL") return ok(undefined);
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        professionalProfile: { select: { id: true } },
+        patientProfile: { select: { id: true } },
+        accounts: { select: { providerId: true } },
+      },
+    });
+    const empty =
+      user &&
+      !user.professionalProfile &&
+      !user.patientProfile &&
+      user.accounts.every((a) => a.providerId === "google");
+    if (empty) await prisma.user.delete({ where: { id: session.user.id } }).catch(() => {});
+    return ok(undefined);
   });
 }

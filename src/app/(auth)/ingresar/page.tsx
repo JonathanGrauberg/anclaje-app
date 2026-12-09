@@ -35,8 +35,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/ingresar"
           role="alert"
           className="bg-danger-soft text-danger mx-auto mb-4 max-w-sm rounded-2xl p-4 text-sm"
         >
-          No pudiste entrar con Google. Ese ingreso es solo para profesionales: si sos paciente,
-          entrá con tu email y contraseña.
+          No pudiste entrar con Google. Probá de nuevo o entrá con tu email y contraseña.
         </p>
       )}
       {/* Link de ingreso vencido o inválido: Better Auth vuelve con ?error=<código> */}

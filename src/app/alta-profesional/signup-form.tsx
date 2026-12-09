@@ -5,7 +5,10 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldError, Input, Label } from "@/components/ui/input";
-import { completeProfessionalSignup } from "@/lib/actions/professional-signup";
+import {
+  completeProfessionalSignup,
+  discardEmptyGoogleAccount,
+} from "@/lib/actions/professional-signup";
 import { signOut } from "@/lib/auth-client";
 import { JURISDICTIONS, type Jurisdiction } from "@/lib/licenses";
 
@@ -15,11 +18,14 @@ export function ProfessionalSignupForm({
   defaultName,
   email,
   next,
+  onBack,
 }: {
   defaultName: string;
   email: string;
   /** A dónde volver después (p. ej. la Comunidad, si vino a publicar). */
   next?: string | null;
+  /** Volver a la elección paciente / profesional. */
+  onBack?: () => void;
 }) {
   const router = useRouter();
   const [displayName, setDisplayName] = useState(defaultName);
@@ -112,15 +118,25 @@ export function ProfessionalSignupForm({
           <Button type="submit" size="lg" disabled={pending}>
             {pending ? "Guardando…" : "Entrar al panel"}
           </Button>
+          {onBack && (
+            <Button type="button" variant="ghost" onClick={onBack} disabled={pending}>
+              Volver
+            </Button>
+          )}
           <Button
             type="button"
             variant="ghost"
-            onClick={async () => {
-              await signOut();
-              router.replace("/ingresar");
-            }}
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                // Si se equivocó de cuenta de Google, no dejamos una cuenta vacía con ese mail.
+                await discardEmptyGoogleAccount();
+                await signOut();
+                router.replace("/ingresar");
+              })
+            }
           >
-            No soy profesional, salir
+            Me equivoqué de cuenta: salir y entrar con otra
           </Button>
         </form>
       </CardContent>

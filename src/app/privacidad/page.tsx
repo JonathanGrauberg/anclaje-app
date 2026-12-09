@@ -226,7 +226,9 @@ export default function PrivacidadPage() {
                 </li>
                 <li>
                   <strong>Google</strong>: solo si elegís ingresar con tu cuenta de Google
-                  (recibimos tu nombre, email y foto).
+                  (recibimos tu nombre, email y foto). En ese caso Google sabe que usás Anclaje,
+                  pero nunca recibe nada de lo que registrás. Si preferís que no lo sepa, entrá con
+                  email y contraseña.
                 </li>
               </ul>
               <p>

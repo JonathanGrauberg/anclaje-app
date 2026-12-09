@@ -25,3 +25,16 @@ export function safeNext(value: string | string[] | undefined) {
   if (!v || !v.startsWith("/") || v.startsWith("//") || v.includes("\\")) return null;
   return v;
 }
+
+/**
+ * Pista de un email sin mostrarlo entero: "juanperez@gmail.com" → "j*******z@gmail.com".
+ * Se usa para que alguien reconozca su propia cuenta sin exponer la dirección completa.
+ */
+export function maskEmail(email: string) {
+  const at = email.lastIndexOf("@");
+  if (at < 1) return "***";
+  const local = email.slice(0, at);
+  const domain = email.slice(at + 1);
+  if (local.length <= 2) return `${local[0]}*@${domain}`;
+  return `${local[0]}${"*".repeat(local.length - 2)}${local[local.length - 1]}@${domain}`;
+}
