@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppointmentEmailToggle } from "@/components/appointment-email-toggle";
 import { ChangePasswordForm } from "@/components/change-password-form";
+import { GoogleConnect } from "@/components/google-connect";
 import { NotificationPrefs, type NotificationPrefItem } from "@/components/notification-prefs";
 import { ProfileForm } from "@/components/profile-form";
 import { PageHeader } from "@/components/ui/misc";
+import { googleEnabled } from "@/lib/auth";
 import { NOTIFICATIONS_ENABLED } from "@/lib/constants";
 import { formatDate } from "@/lib/dates";
 import { decryptOptional } from "@/lib/crypto";
@@ -62,7 +64,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/app/aju
       </div>
     );
   }
-  const justLinked = (await searchParams).vinculado === "1";
+  const sp = await searchParams;
+  const justLinked = sp.vinculado === "1";
+  const googleStatus = typeof sp.google === "string" ? sp.google : undefined;
+  const googleConnected =
+    (await prisma.account.count({ where: { userId: user.id, providerId: "google" } })) > 0;
   const shared = { patientId: patient.id, visibility: "SHARED" as const };
 
   const [links, sharedCounts, reminder, prefs, account] = await Promise.all([
@@ -218,6 +224,23 @@ export default async function SettingsPage({ searchParams }: PageProps<"/app/aju
           name={patientName({ ...patient, user })}
         />
       </section>
+
+      {googleEnabled && (
+        <section
+          id="google"
+          aria-labelledby="google-title"
+          className="flex scroll-mt-20 flex-col gap-3"
+        >
+          <h2 id="google-title" className="text-lg font-semibold">
+            Entrar con Google
+          </h2>
+          <GoogleConnect
+            connected={googleConnected}
+            returnTo="/app/ajustes"
+            status={googleStatus}
+          />
+        </section>
+      )}
 
       <section
         id="contrasena"

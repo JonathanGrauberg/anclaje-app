@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { AppointmentEmailToggle } from "@/components/appointment-email-toggle";
 import { ChangePasswordForm } from "@/components/change-password-form";
+import { GoogleConnect } from "@/components/google-connect";
 import { NotificationPrefs, type NotificationPrefItem } from "@/components/notification-prefs";
 import { PushDevice } from "@/components/push-device";
 import { ProfileForm } from "@/components/profile-form";
 import { PageHeader } from "@/components/ui/misc";
+import { googleEnabled } from "@/lib/auth";
 import { NOTIFICATIONS_ENABLED } from "@/lib/constants";
 import { decryptOptional } from "@/lib/crypto";
 import { prisma } from "@/lib/db";
@@ -33,8 +35,12 @@ const PRO_NOTIFICATIONS: NotificationPrefItem[] = [
   },
 ];
 
-export default async function ProSettingsPage() {
+export default async function ProSettingsPage({ searchParams }: PageProps<"/pro/ajustes">) {
   const { user, professional } = await requireProfessional();
+  const sp = await searchParams;
+  const googleStatus = typeof sp.google === "string" ? sp.google : undefined;
+  const googleConnected =
+    (await prisma.account.count({ where: { userId: user.id, providerId: "google" } })) > 0;
   const { phoneEnc } = await prisma.user.findUniqueOrThrow({
     where: { id: user.id },
     select: { phoneEnc: true },
@@ -112,6 +118,23 @@ export default async function ProSettingsPage() {
             </p>
           </div>
           <DigestForm initial={professional.digestFrequency} />
+        </section>
+      )}
+
+      {googleEnabled && (
+        <section
+          id="google"
+          aria-labelledby="google-title"
+          className="flex scroll-mt-20 flex-col gap-3"
+        >
+          <h2 id="google-title" className="text-lg font-semibold">
+            Entrar con Google
+          </h2>
+          <GoogleConnect
+            connected={googleConnected}
+            returnTo="/pro/ajustes"
+            status={googleStatus}
+          />
         </section>
       )}
 

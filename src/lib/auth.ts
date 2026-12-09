@@ -32,6 +32,11 @@ export const auth = betterAuth({
     revokeSessionsOnPasswordReset: true,
     // Aviso de seguridad por mail y al celular (por si no fue la persona).
     onPasswordReset: async ({ user }) => {
+      // Cambiar la contraseña con el link del mail prueba que la cuenta es de quien recibe ese mail:
+      // la marcamos verificada, así Google se le puede vincular solo (ver DECISIONES.md).
+      await prisma.user
+        .update({ where: { id: user.id }, data: { emailVerified: true } })
+        .catch(() => {});
       await sendAccountChangedNotice(user.id, "password");
     },
     sendResetPassword: async ({ user, url }) => {
@@ -54,9 +59,13 @@ export const auth = betterAuth({
     : undefined,
 
   account: {
-    // Quien tiene cuenta de email (paciente o profesional) puede entrar después con Google, con el
-    // mismo email: se vincula a su cuenta, no se crea otra.
-    accountLinking: { enabled: true, trustedProviders: ["google"] },
+    // Quien tiene cuenta de email (paciente o profesional) puede entrar después con Google: se
+    // vincula a su cuenta, no se crea otra.
+    // Al entrar con Google, Better Auth solo vincula sola una cuenta con el mail verificado
+    // (requireLocalEmailVerified): si no, ?error=account_not_linked y la persona conecta Google
+    // desde Ajustes, con la sesión iniciada. Ahí se permite un Gmail distinto al mail de la cuenta
+    // (p. ej. se registró con Hotmail): ya probó que es su cuenta al entrar.
+    accountLinking: { enabled: true, trustedProviders: ["google"], allowDifferentEmails: true },
   },
 
   user: {

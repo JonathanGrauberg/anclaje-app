@@ -832,3 +832,21 @@ públicas; ayuda a que la profesional encuentre su cuenta original. «Me equivoq
 cuenta recién creada si está vacía (sin matrícula, sin perfil de paciente y sin contraseña), para no
 dejar cuentas fantasma. La política de privacidad aclara que con Google, Google sabe que la persona
 usa Anclaje (nunca lo que registra).
+
+### Corrección: Google se conecta desde Ajustes si el mail no está verificado
+
+Al probarlo, Google devolvía `account_not_linked`: Better Auth solo vincula sola una cuenta cuyo mail
+esté verificado (`requireLocalEmailVerified`), y Anclaje nunca verificó mails al registrarse. Es una
+protección real: sin ella, alguien que creara una cuenta con el mail de otra persona conservaría
+acceso con su contraseña cuando la dueña entre con Google. Con datos de salud la dejamos.
+
+Entonces: quien ya tiene cuenta entra una vez con su contraseña y toca «Conectar Google» en Ajustes
+(paciente y profesional); desde ahí entra con Google y la contraseña sigue andando. Conectar con la
+sesión iniciada permite un Gmail distinto al mail de la cuenta (`allowDifferentEmails`), útil para
+quien se registró con Hotmail. Si toca Google sin haberlo conectado, Ingresar lo explica. Cambiar la
+contraseña con «¿Te la olvidaste?» prueba que el mail es suyo: la cuenta queda verificada y Google
+se vincula sola desde entonces.
+
+Ojo: el link de ingreso por mail («Prefiero que me manden un link») en una cuenta sin mail verificado
+borra la contraseña y las otras sesiones (lo hace Better Auth, por la misma protección). Se puede
+crear una nueva con «¿Te la olvidaste?».

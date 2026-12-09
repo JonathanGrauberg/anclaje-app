@@ -12,6 +12,13 @@ export default async function SignInPage({ searchParams }: PageProps<"/ingresar"
   const next = safeNext(sp.next);
   const session = await getSession();
   if (session) redirect(next ?? homeForRole((session.user.role ?? "PATIENT") as Role));
+  // Google vuelve con ?error=google (nuestro) y Better Auth suma su propio ?error=<código>.
+  const errors = [sp.error].flat().filter((e): e is string => typeof e === "string");
+  const googleError = errors.includes("account_not_linked")
+    ? "not-linked"
+    : errors.includes("google")
+      ? "other"
+      : null;
   return (
     <>
       {sp.cuenta === "borrada" && (
@@ -30,7 +37,17 @@ export default async function SignInPage({ searchParams }: PageProps<"/ingresar"
           Listo, cambiaste tu contraseña. Ya podés entrar con la nueva.
         </p>
       )}
-      {sp.error === "google" && (
+      {googleError === "not-linked" && (
+        <p
+          role="alert"
+          className="bg-sun-soft text-foreground mx-auto mb-4 max-w-sm rounded-2xl p-4 text-sm"
+        >
+          <strong>Ya tenés una cuenta con ese mail.</strong> Entrá esta vez con tu email y
+          contraseña, y después tocá «Conectar Google» en Ajustes: desde ahí vas a poder entrar con
+          Google cuando quieras. Si no te acordás la contraseña, tocá «¿Te la olvidaste?».
+        </p>
+      )}
+      {googleError === "other" && (
         <p
           role="alert"
           className="bg-danger-soft text-danger mx-auto mb-4 max-w-sm rounded-2xl p-4 text-sm"
@@ -39,7 +56,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/ingresar"
         </p>
       )}
       {/* Link de ingreso vencido o inválido: Better Auth vuelve con ?error=<código> */}
-      {typeof sp.error === "string" && sp.error !== "google" && (
+      {!googleError && errors.length > 0 && (
         <p
           role="alert"
           className="bg-danger-soft text-danger mx-auto mb-4 max-w-sm rounded-2xl p-4 text-sm"

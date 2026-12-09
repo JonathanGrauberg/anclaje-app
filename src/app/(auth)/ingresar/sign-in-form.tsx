@@ -131,7 +131,7 @@ export function SignInForm({
               <GoogleIcon /> Entrar con Google
             </Button>
             <p className="text-muted-foreground text-center text-xs">
-              Si ya tenés cuenta con ese mismo mail, entrás a tu cuenta de siempre.
+              ¿Ya tenés cuenta? La primera vez entrá con tu contraseña y conectá Google en Ajustes.
             </p>
           </div>
         )}
