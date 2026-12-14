@@ -40,7 +40,7 @@ import { cn } from "@/lib/utils";
 
 const TITLE = "Anclaje · App para psicólogas, psicólogos y sus pacientes";
 const DESCRIPTION =
-  "Registro emocional, diario y autorregistros para tus pacientes; creador de tests con puntaje automático, turnera, historia clínica y honorarios para vos. Todo cifrado.";
+  "Agenda de turnos con recordatorios por mail y WhatsApp, historia clínica, honorarios y tests con puntaje automático para vos; registro emocional, diario y autorregistros para tus pacientes. Todo cifrado.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -81,10 +81,15 @@ function jsonLd() {
       "Recordatorios",
       "Creador de tests con puntaje automático",
       "Tareas para pacientes",
-      "Turnera con recordatorios por mail y WhatsApp",
+      "Agenda de turnos únicos o semanales",
+      "Recordatorio automático por mail el día anterior al turno",
+      "Recordatorio de turno por WhatsApp con un toque",
+      "Pedidos de turno desde el perfil profesional público",
       "Historia clínica",
       "Honorarios y cobros",
       "Datos cifrados",
+      "Imprimibles gratis para el consultorio",
+      "Comunidad entre colegas de la psicología",
     ],
     offers: {
       "@type": "AggregateOffer",
@@ -128,11 +133,53 @@ function jsonLd() {
     },
   };
   // "<" escapado para que ningún texto pueda cerrar el <script>.
-  return JSON.stringify({ "@context": "https://schema.org", "@graph": [app, org, site] }).replace(
-    /</g,
-    "\\u003c",
-  );
+  const faq = {
+    "@type": "FAQPage",
+    "@id": `${SITE_URL}/#faq`,
+    mainEntity: FAQ.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [app, org, site, faq],
+  }).replace(/</g, "\\u003c");
 }
+
+/** Preguntas frecuentes: se ven en la portada y van también como FAQPage en los datos
+ * estructurados, para que buscadores y asistentes de IA respondan con lo que la app hace de verdad. */
+const FAQ = [
+  {
+    q: "¿Anclaje sirve como agenda de turnos?",
+    a: "Sí. Cargás turnos únicos o semanales y los ves en tu agenda. El día anterior al turno le llega a tu paciente un recordatorio por mail, automático, y desde la agenda le mandás el recordatorio por WhatsApp con un toque (o le avisás si lo cancelaste).",
+  },
+  {
+    q: "¿Me pueden pedir turno por internet?",
+    a: "Sí. Si activás tu perfil profesional público, con tu matrícula verificada, quien te encuentre en el buscador de Anclaje o en Google te puede pedir turno desde ahí. La solicitud te llega al panel y te avisa al celular o a la compu.",
+  },
+  {
+    q: "¿Qué hace la app para mis pacientes?",
+    a: "Les da una rueda de emociones, un diario, autorregistros, un plan de calma y un botón de ayuda con líneas de crisis. Cada paciente elige qué compartir con vos, y llegás a la sesión sabiendo cómo vino la semana.",
+  },
+  {
+    q: "¿Puedo usarla con pacientes que no quieren instalar nada?",
+    a: "Sí. Los cargás igual y te sirven para la agenda, la historia clínica y los honorarios. La app del paciente es opcional.",
+  },
+  {
+    q: "¿Los datos están seguros?",
+    a: "Son datos sensibles y los tratamos así: lo que escriben pacientes y profesionales se guarda cifrado, solo ves lo que cada paciente elige compartir y tus notas clínicas las ves solo vos. Cada paciente puede descargar o borrar todo lo suyo cuando quiera.",
+  },
+  {
+    q: "¿Cuánto cuesta?",
+    a: `La probás 14 días gratis, sin tarjeta. Después, desde ${formatPesos(MIN_MONTHLY)} por mes, con todo incluido. Los imprimibles y la Comunidad son gratis.`,
+  },
+  {
+    q: "¿Hay material y una comunidad para profesionales?",
+    a: "Sí. En Recursos hay imprimibles gratis para el consultorio, en PDF y sin crear cuenta. Y en la Comunidad podés hacer preguntas, pedir material y compartir lo tuyo con colegas.",
+  },
+];
 
 const forPatients = [
   {
@@ -165,8 +212,8 @@ const forYou = [
   },
   {
     icon: CalendarCheck,
-    title: "Agenda con recordatorios",
-    text: "Turnos únicos o semanales. El día anterior les llega un mail para que no se olviden.",
+    title: "Agenda, turnos y recordatorios",
+    text: "Turnos únicos o semanales. El día anterior les llega un mail solo, y con un toque les mandás el recordatorio por WhatsApp.",
   },
   {
     icon: ScrollText,
@@ -832,6 +879,36 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* Preguntas frecuentes (también van como FAQPage en los datos estructurados) */}
+        <section id="preguntas" className="scroll-mt-8">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-8 md:py-28 lg:grid-cols-[1fr_1.6fr]">
+            <div className="flex flex-col gap-3">
+              <p className="text-primary text-sm font-semibold tracking-widest uppercase">
+                Preguntas frecuentes
+              </p>
+              <h2 className="text-4xl font-extrabold tracking-[-0.035em] text-balance sm:text-5xl">
+                Lo que suelen preguntarnos
+              </h2>
+            </div>
+            <div className="bg-card divide-y rounded-3xl border">
+              {FAQ.map((f) => (
+                <details key={f.q} className="group px-6 py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                    <h3>{f.q}</h3>
+                    <span
+                      className="text-primary text-2xl leading-none transition-transform group-open:rotate-45"
+                      aria-hidden
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="text-muted-foreground mt-3 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Cómo empezar + formulario */}
         <section id="probar" className="scroll-mt-8">
           <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-8 md:py-28 lg:grid-cols-[1fr_1.2fr]">
@@ -1029,7 +1106,7 @@ const PLAN_FEATURES = [
   "Lo que comparten, ordenado antes de cada sesión",
   "Devoluciones, tareas y biblioteca de recursos",
   "Evaluaciones con puntaje automático",
-  "Agenda con recordatorios por mail",
+  "Agenda de turnos con recordatorios por mail y WhatsApp",
   "Historia clínica y notas privadas",
   "Honorarios y cobros",
   "Todo cifrado y con acceso solo tuyo",

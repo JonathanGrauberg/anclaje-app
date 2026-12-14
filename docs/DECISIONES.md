@@ -850,3 +850,13 @@ se vincula sola desde entonces.
 Ojo: el link de ingreso por mail («Prefiero que me manden un link») en una cuenta sin mail verificado
 borra la contraseña y las otras sesiones (lo hace Better Auth, por la misma protección). Se puede
 crear una nueva con «¿Te la olvidaste?».
+
+## Landing: agenda y turnos explícitos + preguntas frecuentes (dic 2026)
+
+El modo IA de Google comparaba Anclaje con "agendas simples" como si no tuviera turnos ni
+recordatorios. La landing lo mencionaba poco (solo "recordatorio por mail"; WhatsApp únicamente en
+el JSON-LD). Ahora la descripción, la tarjeta "Agenda, turnos y recordatorios", la lista del plan y
+el `featureList` nombran la agenda con recordatorio automático por mail y el de WhatsApp con un toque,
+y los pedidos de turno desde el perfil público. Se suma una sección de preguntas frecuentes visible
+que también va como `FAQPage` en los datos estructurados: las respuestas tienen que describir solo
+lo que la app hace de verdad (revisarlas si cambia una función o el precio).
