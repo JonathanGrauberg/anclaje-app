@@ -47,7 +47,7 @@ export async function generateMetadata({
   return {
     title: { absolute: title },
     description,
-    robots: { index: true, follow: true },
+    robots: { index: true, follow: true, "max-image-preview": "large" },
     alternates: { canonical: `/profesionales/${p.slug}` },
     openGraph: {
       type: "profile",

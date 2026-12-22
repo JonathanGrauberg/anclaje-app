@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: { absolute: "Reglas de la Comunidad | Anclaje" },
   description: "Cómo cuidamos la Comunidad de Anclaje, el espacio entre colegas de la psicología.",
   alternates: { canonical: "/comunidad/reglas" },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
 };
 
 export default function RulesPage() {

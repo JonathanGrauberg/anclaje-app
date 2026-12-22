@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   description:
     "Foro entre psicólogas y psicólogos de Argentina: preguntá, pedí material y compartí recursos para el consultorio.",
   alternates: { canonical: "/comunidad" },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
   openGraph: {
     type: "website",
     locale: "es_AR",

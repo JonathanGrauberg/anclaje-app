@@ -28,7 +28,7 @@ export async function generateMetadata({
     title: { absolute: `${p.title} PDF para imprimir gratis | Anclaje` },
     description: p.description,
     alternates: { canonical: `/recursos/${p.slug}` },
-    robots: { index: true, follow: true },
+    robots: { index: true, follow: true, "max-image-preview": "large" },
     openGraph: {
       type: "article",
       locale: "es_AR",

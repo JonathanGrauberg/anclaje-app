@@ -115,7 +115,9 @@ export async function generateMetadata({
   return {
     title: { absolute: `${t.title} · Comunidad | Anclaje` },
     description,
-    robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
+    robots: indexable
+      ? { index: true, follow: true, "max-image-preview": "large" }
+      : { index: false, follow: false },
     alternates: { canonical: `/comunidad/${t.slug}` },
     openGraph: {
       type: "article",

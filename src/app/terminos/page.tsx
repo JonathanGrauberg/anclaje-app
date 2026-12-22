@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "Las condiciones de uso de Anclaje para pacientes, profesionales de la psicología y quienes visitan la Comunidad y los recursos gratuitos.",
   alternates: { canonical: "/terminos" },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
 };
 
 const UPDATED = "8 de diciembre de 2026";

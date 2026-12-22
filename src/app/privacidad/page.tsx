@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "Qué datos guarda Anclaje, para qué, quién los puede ver, cómo se protegen y cómo ejercer tus derechos de acceso, rectificación y supresión.",
   alternates: { canonical: "/privacidad" },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
 };
 
 const UPDATED = "8 de diciembre de 2026";

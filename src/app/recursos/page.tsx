@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     "Material para imprimir y usar en consultorio: diario de emociones, registro de pensamientos, guía de TDAH, red de apoyo, comunicación en pareja, bingo de emociones y más. Gratis, sin registro.",
   alternates: { canonical: "/recursos" },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
   openGraph: {
     type: "website",
     locale: "es_AR",
