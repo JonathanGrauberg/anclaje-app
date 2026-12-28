@@ -1,6 +1,8 @@
 // Resumen por email de la profesional. Puro: solo cuenta. Sin nombres ni contenido de pacientes
 // (el email no es un canal seguro para datos sensibles): para ver el detalle, se entra a la app.
 
+import { EMAIL_SIGNATURE } from "@/lib/emails";
+
 export type DigestRow = {
   pendingFeedback: number;
   overdueTasks: number;
@@ -53,6 +55,8 @@ export function digestEmail(name: string, lines: string[], url: string) {
     "",
     "Por privacidad, este email no incluye nombres ni contenido de tus pacientes.",
     "Podés cambiar la frecuencia del resumen en Ajustes.",
+    "",
+    EMAIL_SIGNATURE,
   ].join("\n");
   return { subject, text };
 }

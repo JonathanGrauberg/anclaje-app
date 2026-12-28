@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins";
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { EMAIL_SIGNATURE } from "@/lib/emails";
 import { sendAccountChangedNotice } from "@/lib/security-notice";
 import { storage } from "@/lib/storage";
 
@@ -43,7 +44,7 @@ export const auth = betterAuth({
       await sendEmail({
         to: user.email,
         subject: "Cambiá tu contraseña de Anclaje",
-        text: `Hola. Pediste cambiar tu contraseña de Anclaje. Tocá este link para elegir una nueva (vence en 1 hora):\n\n${url}\n\nSi no lo pediste, ignorá este email: tu contraseña sigue igual.`,
+        text: `Hola. Pediste cambiar tu contraseña de Anclaje. Tocá este link para elegir una nueva (vence en 1 hora):\n\n${url}\n\nSi no lo pediste, ignorá este email: tu contraseña sigue igual.\n\n${EMAIL_SIGNATURE}`,
       });
     },
   },
@@ -186,7 +187,7 @@ export const auth = betterAuth({
         await sendEmail({
           to: email,
           subject: "Tu link para entrar a Anclaje",
-          text: `Hola. Tocá este link para entrar a Anclaje (vence en 10 minutos):\n\n${url}\n\nSi no lo pediste, ignorá este email.`,
+          text: `Hola. Tocá este link para entrar a Anclaje (vence en 10 minutos):\n\n${url}\n\nSi no lo pediste, ignorá este email.\n\n${EMAIL_SIGNATURE}`,
         });
       },
     }),

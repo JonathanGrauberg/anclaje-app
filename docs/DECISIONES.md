@@ -860,3 +860,10 @@ el `featureList` nombran la agenda con recordatorio automático por mail y el de
 y los pedidos de turno desde el perfil público. Se suma una sección de preguntas frecuentes visible
 que también va como `FAQPage` en los datos estructurados: las respuestas tienen que describir solo
 lo que la app hace de verdad (revisarlas si cambia una función o el precio).
+
+## Mails: pie con webistudio y remitente del dominio propio (dic 2026)
+
+- Todos los mails a usuarios cierran con «Anclaje · un servicio de webistudio · Paraná, Entre Ríos»
+  (`EMAIL_SIGNATURE` en `src/lib/emails.ts`): se ve quién está detrás.
+- El remitente tiene que ser del mismo dominio que la web (anclaje.com.ar), para que a quien lo recibe
+  no le parezca un mail trucho. Se cambia con `EMAIL_FROM`, después de verificar el dominio en Resend.

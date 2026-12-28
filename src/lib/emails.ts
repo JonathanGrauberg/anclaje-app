@@ -12,6 +12,9 @@ const esc = (s: string) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
   );
 
+/** Quién está detrás: va al pie de todos los mails. */
+export const EMAIL_SIGNATURE = "Anclaje · un servicio de webistudio · Paraná, Entre Ríos";
+
 /** Diseño común: fondo crema, el nombre con su punto dorado y, si hay, un botón. */
 function layout(paragraphs: string[], button?: { label: string; url: string }, footer?: string) {
   const body = paragraphs
@@ -28,6 +31,7 @@ function layout(paragraphs: string[], button?: { label: string; url: string }, f
 <p style="margin:0 0 28px;font-size:20px;font-weight:600;letter-spacing:-0.02em"><span style="color:#fcc107">.</span>anclaje</p>
 <div style="background:#ffffff;border:1px solid #e6dfd4;border-radius:20px;padding:28px">${body}${cta}</div>
 ${foot}
+<p style="margin:${footer ? 12 : 24}px 0 0;font-size:12px;color:#66626f;line-height:1.5">${esc(EMAIL_SIGNATURE)}</p>
 </div></body></html>`;
 }
 
@@ -41,6 +45,7 @@ function build(
     ...paragraphs,
     ...(button ? [`${button.label}: ${button.url}`] : []),
     ...(footer ? ["", footer] : []),
+    EMAIL_SIGNATURE,
   ].join("\n\n");
   return { subject, text, html: layout(paragraphs, button, footer) };
 }
